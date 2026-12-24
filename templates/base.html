@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ page_title|default:"KulakAI" }} — KulakAI{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              DEFAULT: '#0D5C46',
+              hover: '#094635',
+            },
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="min-h-screen bg-white text-neutral-900 font-sans text-[13.5px] antialiased">
+<div class="min-h-screen flex flex-col">
+
+  <!-- TOP BAR -->
+  <header class="h-12 px-3.5 border-b border-neutral-200 bg-white sticky top-0 z-40 flex items-center justify-between gap-3 shrink-0">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <button id="toggleRailBtn" type="button" title="Buka / tutup menu kiri" aria-label="Toggle menu kiri"
+        class="w-7 h-7 rounded-md inline-flex items-center justify-center text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900 transition-colors cursor-pointer">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/>
+        </svg>
+      </button>
+
+      <div class="flex items-center gap-2 min-w-0">
+        <a href="{% url 'landing' %}" title="Kembali ke Landing Page KulakAI"
+          class="w-[22px] h-[22px] rounded bg-brand text-white text-xs font-bold inline-flex items-center justify-center shrink-0">K</a>
+        <a href="{% url 'landing' %}" class="text-sm font-bold tracking-tight text-neutral-900">KulakAI</a>
+        <span class="text-neutral-300">/</span>
+        <span class="text-[12.5px] text-neutral-500 truncate">{{ page_title }}</span>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2 shrink-0"></div>
+  </header>
+
+  <!-- 2-PANE BODY -->
+  <div class="flex-1 flex flex-col md:flex-row min-h-[calc(100vh-3rem)]">
+
+    <aside id="leftRail" aria-label="Menu Utama"
+      class="w-full md:w-52 shrink-0 bg-neutral-100/80 border-b md:border-b-0 md:border-r border-neutral-200 p-1.5 md:sticky md:top-12 md:h-[calc(100vh-3rem)] overflow-x-auto md:overflow-y-auto transition-[width] duration-150">
+      <nav class="flex md:flex-col gap-1">
+        {% for item in nav_items %}
+        <a href="{{ item.url }}" title="{{ item.label }}"
+          class="flex items-center gap-2.5 h-9 px-2.5 rounded-md border text-[12.5px] whitespace-nowrap transition-colors {% if active_nav == item.key %}bg-brand/10 border-brand/30 text-brand font-semibold{% else %}border-transparent text-neutral-600 font-medium hover:bg-white hover:text-neutral-900{% endif %}">
+          {% if item.icon == 'pengadaan' %}
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          {% elif item.icon == 'menu' %}
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          {% elif item.icon == 'pemasok' %}
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          {% elif item.icon == 'keuangan' %}
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+          {% elif item.icon == 'profil' %}
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>
+          {% endif %}
+          <span class="nav-label truncate">{{ item.label }}</span>
+        </a>
+        {% endfor %}
+      </nav>
+    </aside>
+
+    <main class="flex-1 min-w-0 bg-white flex flex-col">
+      {% block stage_header %}
+      <div class="px-5 md:px-7 py-4 border-b border-neutral-200 bg-white flex items-center justify-between gap-3">
+        <h1 class="text-[17px] font-bold tracking-tight text-neutral-900">{{ page_title }}</h1>
+      </div>
+      {% endblock %}
+
+      <div class="flex-1 px-5 md:px-7 py-6 w-full max-w-6xl">
+        {% block content %}{% endblock %}
+      </div>
+    </main>
+
+  </div>
+</div>
+
+<script>
+(function () {
+  var rail = document.getElementById('leftRail');
+  var toggleBtn = document.getElementById('toggleRailBtn');
+  if (!rail || !toggleBtn) return;
+
+  function applyCollapsed(collapsed) {
+    rail.classList.toggle('md:w-52', !collapsed);
+    rail.classList.toggle('md:w-[52px]', collapsed);
+    rail.querySelectorAll('.nav-label').forEach(function (el) {
+      el.classList.toggle('md:hidden', collapsed);
+    });
+  }
+
+  var isCollapsed = localStorage.getItem('kulakai_rail_collapsed') === '1';
+  applyCollapsed(isCollapsed);
+
+  toggleBtn.addEventListener('click', function () {
+    isCollapsed = !isCollapsed;
+    applyCollapsed(isCollapsed);
+    localStorage.setItem('kulakai_rail_collapsed', isCollapsed ? '1' : '0');
+  });
+})();
+</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KulakAI — AI Procurement &amp; Jaringan Pemasok Dapur Besar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              DEFAULT: '#0D5C46',
+              hover: '#094635',
+              light: '#ECFDF5',
+            },
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="bg-white text-neutral-900 font-sans antialiased selection:bg-brand/15 selection:text-brand">
+
+  <!-- NAVBAR -->
+  <header class="sticky top-0 z-50 bg-white/90 backdrop-blur border-b border-neutral-200">
+    <div class="max-w-6xl mx-auto px-5 md:px-8 h-16 flex items-center justify-between gap-4">
+      <a href="{% url 'landing' %}" class="flex items-center gap-2.5">
+        <span class="w-8 h-8 rounded-lg bg-brand text-white font-extrabold text-sm inline-flex items-center justify-center shadow-sm">K</span>
+        <span class="text-lg font-extrabold tracking-tight text-neutral-900">KulakAI</span>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-neutral-600">
+        <a href="#masalah" class="hover:text-brand transition-colors">Masalah</a>
+        <a href="#cara-kerja" class="hover:text-brand transition-colors">Cara Kerja</a>
+        <a href="#hitl" class="hover:text-brand transition-colors">Kontrol HITL</a>
+        <a href="#pembayaran" class="hover:text-brand transition-colors">Skema Bayar</a>
+        <a href="#modul" class="hover:text-brand transition-colors">5 Modul</a>
+      </nav>
+
+      <div class="flex items-center gap-2.5">
+        <a href="{% url 'pengadaan:index' %}"
+          class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-brand hover:bg-brand-hover text-white text-sm font-semibold transition-colors shadow-sm">
+          <span>Buka Aplikasi</span>
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- HERO SECTION -->
+  <section class="relative overflow-hidden border-b border-neutral-200 bg-gradient-to-b from-emerald-50/50 via-white to-white">
+    <div class="max-w-6xl mx-auto px-5 md:px-8 py-16 md:py-24 grid lg:grid-cols-12 gap-12 items-center">
+
+      <!-- Left Copy -->
+      <div class="lg:col-span-6 space-y-6">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand/10 border border-brand/20 text-brand text-xs font-semibold">
+          <span class="w-2 h-2 rounded-full bg-brand"></span>
+          Agentic Supplier Network · Pemasok 100% via WhatsApp
+        </div>
+
+        <h1 class="text-3xl sm:text-4xl lg:text-[44px] font-extrabold tracking-tight leading-[1.15] text-neutral-900">
+          Pengadaan Dapur Besar via WhatsApp, <span class="text-brand">Terkendali Penuh</span> di Tangan Manajer.
+        </h1>
+
+        <p class="text-base text-neutral-600 leading-relaxed max-w-xl">
+          Lepas dari monopoli tengkulak dan panik mencari pasokan mendadak. Agen AI KulakAI menghitung kebutuhan bersih, menanyakan harga &amp; stok paralel ke jaringan pemasok terverifikasi via WhatsApp, mencocokkan timbangan serta nota — sementara Anda memegang kendali akhir di 3 gerbang persetujuan.
+        </p>
+
+        <div class="flex flex-wrap items-center gap-3 pt-1">
+          <a href="{% url 'pengadaan:index' %}"
+            class="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-brand hover:bg-brand-hover text-white text-sm font-semibold shadow-sm transition-colors">
+            <span>Masuk ke Aplikasi</span>
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </a>
+          <a href="#cara-kerja"
+            class="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-white hover:bg-neutral-50 border border-neutral-300 text-neutral-800 text-sm font-semibold transition-colors">
+            Lihat Alur Kerja
+          </a>
+        </div>
+
+        <div class="grid grid-cols-3 gap-4 pt-4 border-t border-neutral-200 max-w-lg">
+          <div>
+            <div class="text-lg font-extrabold text-neutral-900">0 Aplikasi</div>
+            <div class="text-xs text-neutral-500">Pemasok cukup pakai WA</div>
+          </div>
+          <div>
+            <div class="text-lg font-extrabold text-neutral-900">3 Gerbang</div>
+            <div class="text-xs text-neutral-500">Kendali HITL Manajer</div>
+          </div>
+          <div>
+            <div class="text-lg font-extrabold text-neutral-900">2 Skema</div>
+            <div class="text-xs text-neutral-500">Per Kirim VA &amp; Kontrak</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Live Workflow Preview Card -->
+      <div class="lg:col-span-6">
+        <div class="rounded-2xl border border-neutral-200 bg-white shadow-xl shadow-neutral-900/5 overflow-hidden">
+          <div class="px-5 py-3.5 bg-neutral-50 border-b border-neutral-200 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-brand"></span>
+              <span class="text-xs font-bold text-neutral-800">Simulasi Alur Harian · Dapur 1.000 Porsi</span>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-brand text-[11px] font-semibold">Agen Aktif</span>
+          </div>
+
+          <div class="p-5 space-y-3.5">
+            <!-- Step 1 -->
+            <div class="rounded-xl border border-sky-200 bg-sky-50/70 p-3.5">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="text-[11px] font-bold uppercase tracking-wide text-sky-800">1. Agen KulakAI · WA Paralel</span>
+                <span class="text-[11px] font-medium text-sky-700">Otomatis</span>
+              </div>
+              <p class="text-xs text-neutral-700 leading-relaxed">
+                Kebutuhan bersih <strong>100 kg Ayam Broiler</strong> terhitung. Tanya stok &amp; harga dikirim paralel ke 8 pemasok terverifikasi — 1 pemasok melewati batas waktu &amp; otomatis dialihkan ke cadangan jaringan.
+              </p>
+            </div>
+
+            <!-- Step 2 (HITL #1) -->
+            <div class="rounded-xl border-2 border-amber-400 bg-amber-50/80 p-3.5">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-amber-900">
+                  <span class="px-1.5 py-0.5 rounded bg-amber-600 text-white text-[10px]">HITL #1</span>
+                  Manajer Setuju Pesanan (PO)?
+                </span>
+                <span class="text-[11px] font-semibold text-amber-800">Terkunci</span>
+              </div>
+              <p class="text-xs text-neutral-800 leading-relaxed mb-2.5">
+                Rekomendasi terbaik berdasarkan harga &amp; skor reputasi: <strong>CV Ayam Jaya (60 kg @ Rp37.000)</strong> + <strong>UD Ternak Makmur (40 kg @ Rp37.500)</strong>. Estimasi hemat <strong class="text-brand">Rp285.000</strong>.
+              </p>
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-1 rounded-md bg-brand text-white text-[11px] font-semibold">Setujui &amp; Kirim PO WA</span>
+                <span class="px-2.5 py-1 rounded-md bg-white border border-neutral-300 text-neutral-700 text-[11px] font-semibold">Nego / Ganti Bahan</span>
+              </div>
+            </div>
+
+            <!-- Step 3 (3-Way Match & Payment) -->
+            <div class="rounded-xl border border-emerald-200 bg-emerald-50/60 p-3.5">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="text-[11px] font-bold uppercase tracking-wide text-brand">3. QC Subuh · 3-Way Match &amp; Bayar VA</span>
+                <span class="text-[11px] font-semibold text-brand">HITL #2 &amp; #3</span>
+              </div>
+              <p class="text-xs text-neutral-700 leading-relaxed">
+                Barang lolos kesegaran → foto timbangan &amp; nota dicocokkan otomatis. Selisih <strong>-2,5 kg (-Rp92.500)</strong> disetujui Manajer → skor pemasok diperbarui → tagihan bersih siap dibayar via <strong>VA (Per Kirim / Rekap Bulanan)</strong>.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- MASALAH NYATA -->
+  <section id="masalah" class="py-16 md:py-20 border-b border-neutral-200 bg-white">
+    <div class="max-w-6xl mx-auto px-5 md:px-8">
+      <div class="max-w-2xl mb-10">
+        <div class="text-xs font-bold uppercase tracking-wider text-brand mb-2">Mengapa KulakAI Dibangun</div>
+        <h2 class="text-2xl md:text-3xl font-extrabold tracking-tight text-neutral-900">
+          4 Masalah Klasik Pengadaan Dapur Besar yang Diselesaikan Tuntas
+        </h2>
+      </div>
+
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div class="rounded-xl border border-neutral-200 p-5 bg-neutral-50/60">
+          <div class="w-9 h-9 rounded-lg bg-brand/10 text-brand font-bold text-sm inline-flex items-center justify-center mb-3.5">01</div>
+          <h3 class="font-bold text-neutral-900 mb-1.5">Monopoli Tengkulak Besar</h3>
+          <p class="text-xs text-neutral-600 leading-relaxed">
+            Dapur terjebak pada 1–2 pemasok lama tanpa pembanding harga transparan. KulakAI membuka akses ke <strong>jaringan pemasok terverifikasi</strong> secara paralel.
+          </p>
+        </div>
+
+        <div class="rounded-xl border border-neutral-200 p-5 bg-neutral-50/60">
+          <div class="w-9 h-9 rounded-lg bg-brand/10 text-brand font-bold text-sm inline-flex items-center justify-center mb-3.5">02</div>
+          <h3 class="font-bold text-neutral-900 mb-1.5">Cari Pemasok Mendadak</h3>
+          <p class="text-xs text-neutral-600 leading-relaxed">
+            Saat pemasok diam melewati batas waktu atau barang subuh ditolak, Agen langsung menarik <strong>kandidat cadangan terbaik</strong> dari jaringan terverifikasi.
+          </p>
+        </div>
+
+        <div class="rounded-xl border border-neutral-200 p-5 bg-neutral-50/60">
+          <div class="w-9 h-9 rounded-lg bg-brand/10 text-brand font-bold text-sm inline-flex items-center justify-center mb-3.5">03</div>
+          <h3 class="font-bold text-neutral-900 mb-1.5">Stok &amp; Harga Berubah Tiap Hari</h3>
+          <p class="text-xs text-neutral-600 leading-relaxed">
+            Katalog e-commerce bahan segar cepat basi. Agen AI mengecek <strong>stok, harga, dan ongkir real-time</strong> langsung ke WhatsApp pemasok.
+          </p>
+        </div>
+
+        <div class="rounded-xl border border-neutral-200 p-5 bg-neutral-50/60">
+          <div class="w-9 h-9 rounded-lg bg-brand/10 text-brand font-bold text-sm inline-flex items-center justify-center mb-3.5">04</div>
+          <h3 class="font-bold text-neutral-900 mb-1.5">Barang Tiba Tak Sesuai</h3>
+          <p class="text-xs text-neutral-600 leading-relaxed">
+            Setiap pengiriman melewati cek kesegaran, <strong>3-Way Match (PO vs Timbangan vs Nota)</strong>, potongan selisih berbukti, dan pembaruan <strong>skor reputasi</strong>.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CARA KERJA (3 SWIMLANE ACTORS) -->
+  <section id="cara-kerja" class="py-16 md:py-20 border-b border-neutral-200 bg-neutral-50/70">
+    <div class="max-w-6xl mx-auto px-5 md:px-8">
+      <div class="max-w-2xl mb-10">
+        <div class="text-xs font-bold uppercase tracking-wider text-brand mb-2">Kolaborasi 3 Pihak</div>
+        <h2 class="text-2xl md:text-3xl font-extrabold tracking-tight text-neutral-900">
+          Pembagian Peran Jelas: Manusia Memutuskan, AI Mengeksekusi, Pemasok Tanpa Friksi
+        </h2>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-6">
+        <div class="rounded-xl border border-blue-200 bg-white p-6 shadow-sm">
+          <div class="inline-flex items-center px-2.5 py-1 rounded-md bg-blue-50 text-blue-800 text-xs font-bold mb-3">
+            1. MANAJER DAPUR (Web KulakAI)
+          </div>
+          <ul class="space-y-2 text-xs text-neutral-700 leading-relaxed">
+            <li>• Input menu, jumlah porsi, sisa stok &amp; pilih jaringan atau kontrak.</li>
+            <li>• Tentukan target nego ulang, ganti jenis bahan, atau batalkan jika harga tak cocok.</li>
+            <li>• Pegang kendali penuh pada <strong>3 Gerbang HITL</strong> (PO, Cadangan, Potongan).</li>
+            <li>• Cek kesegaran fisik, foto timbangan &amp; nota, lalu bayar tagihan bersih via VA.</li>
+          </ul>
+        </div>
+
+        <div class="rounded-xl border border-brand/30 bg-white p-6 shadow-sm">
+          <div class="inline-flex items-center px-2.5 py-1 rounded-md bg-emerald-50 text-brand text-xs font-bold mb-3">
+            2. AGEN KULAKAI (Web + WA)
+          </div>
+          <ul class="space-y-2 text-xs text-neutral-700 leading-relaxed">
+            <li>• Hitung kebutuhan bersih bahan &amp; pilih kandidat terbaik dari jaringan/kontrak.</li>
+            <li>• Kirim tanya harga paralel / cek stok kontrak via WA &amp; alihkan otomatis saat <em>timeout</em>.</li>
+            <li>• Bandingkan harga, skor reputasi &amp; batas anggaran; cari cadangan jika barang ditolak.</li>
+            <li>• Jalankan 3-Way Match, kirim bukti WA, perbarui skor reputasi &amp; susun rekap bulanan.</li>
+          </ul>
+        </div>
+
+        <div class="rounded-xl border border-indigo-200 bg-white p-6 shadow-sm">
+          <div class="inline-flex items-center px-2.5 py-1 rounded-md bg-indigo-50 text-indigo-800 text-xs font-bold mb-3">
+            3. PEMASOK TERVERIFIKASI (WhatsApp)
+          </div>
+          <ul class="space-y-2 text-xs text-neutral-700 leading-relaxed">
+            <li>• <strong>Tanpa aplikasi &amp; tanpa login</strong> — cukup balas chat WhatsApp biasa.</li>
+            <li>• Kirim info stok, harga &amp; ongkir harian sebelum batas waktu.</li>
+            <li>• Terima PO resmi atau PO cadangan via WA, lalu kirim barang + nota fisik ke dapur.</li>
+            <li>• Terima bukti potongan selisih (jika ada) &amp; rekap tagihan bulanan secara transparan.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 GERBANG HITL -->
+  <section id="hitl" class="py-16 md:py-20 border-b border-neutral-200 bg-white">
+    <div class="max-w-6xl mx-auto px-5 md:px-8">
+      <div class="max-w-2xl mb-10">
+        <div class="text-xs font-bold uppercase tracking-wider text-amber-700 mb-2">Human-in-the-Loop (Hard HITL)</div>
+        <h2 class="text-2xl md:text-3xl font-extrabold tracking-tight text-neutral-900">
+          AI Dilarang Mengambil Keputusan Finansial Tanpa Tombol Persetujuan Manajer
+        </h2>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-6">
+        <div class="rounded-xl border border-amber-300 bg-amber-50/50 p-6">
+          <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-600 text-white text-xs font-bold mb-3">HITL #1</span>
+          <h3 class="font-bold text-neutral-900 mb-2">Persetujuan Pesanan (PO)</h3>
+          <p class="text-xs text-neutral-700 leading-relaxed">
+            Sebelum PO resmi diterbitkan ke WhatsApp pemasok, Manajer meninjau perbandingan harga, skor reputasi, dan total nilai PO. Jika tidak cocok, langsung diarahkan ke nego ulang, ganti bahan, atau batal.
+          </p>
+        </div>
+
+        <div class="rounded-xl border border-amber-300 bg-amber-50/50 p-6">
+          <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-600 text-white text-xs font-bold mb-3">HITL #2</span>
+          <h3 class="font-bold text-neutral-900 mb-2">Persetujuan Pemasok Cadangan</h3>
+          <p class="text-xs text-neutral-700 leading-relaxed">
+            Jika barang gagal kirim atau ditolak saat cek kesegaran, Agen mengirim penolakan WA, menurunkan skor pemasok asal, lalu mengusulkan pemasok cadangan dari jaringan untuk disetujui Manajer sebelum PO cadangan dikirim.
+          </p>
+        </div>
+
+        <div class="rounded-xl border border-amber-300 bg-amber-50/50 p-6">
+          <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-600 text-white text-xs font-bold mb-3">HITL #3</span>
+          <h3 class="font-bold text-neutral-900 mb-2">Persetujuan Potongan Tagihan</h3>
+          <p class="text-xs text-neutral-700 leading-relaxed">
+            Saat 3-Way Match menemukan selisih antara PO, timbangan aktual, dan nota, Agen menghitung draf potongan secara presisi. Bukti potongan baru dikirim ke WA pemasok setelah Manajer menyetujui (atau bisa cek ulang timbangan).
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 SKEMA PEMBAYARAN -->
+  <section id="pembayaran" class="py-16 md:py-20 border-b border-neutral-200 bg-neutral-50/70">
+    <div class="max-w-6xl mx-auto px-5 md:px-8">
+      <div class="max-w-2xl mb-10">
+        <div class="text-xs font-bold uppercase tracking-wider text-brand mb-2">Pembayaran B2B Fleksibel</div>
+        <h2 class="text-2xl md:text-3xl font-extrabold tracking-tight text-neutral-900">
+          Barang Datang, Cek Kesegaran &amp; Timbangan, Lalu Bayar Sesuai Skema
+        </h2>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-6">
+        <div class="rounded-2xl border border-neutral-200 bg-white p-6 md:p-7 shadow-sm">
+          <div class="flex items-center justify-between gap-3 mb-3">
+            <span class="px-2.5 py-1 rounded-md bg-brand/10 text-brand text-xs font-bold">Skema 1 · Harian / Pemasok Baru</span>
+            <span class="text-xs font-semibold text-neutral-500">VA Flat-Fee</span>
+          </div>
+          <h3 class="text-lg font-bold text-neutral-900 mb-2">Bayar Per Pengiriman (Setelah Lolos QC)</h3>
+          <p class="text-sm text-neutral-600 leading-relaxed mb-4">
+            Cocok untuk transaksi perdana dengan pemasok dari jaringan dan komoditas harian fluktuatif. Barang datang → dicek kesegaran &amp; ditimbang → 3-Way Match beres → langsung bayar tagihan bersih via Virtual Account.
+          </p>
+          <div class="text-xs text-neutral-500 pt-3 border-t border-neutral-200">
+            Aman bagi dapur (hanya bayar barang layak &amp; berat riil) dan cepat bagi pemasok pasar (modal harian langsung berputar).
+          </div>
+        </div>
+
+        <div class="rounded-2xl border border-brand/35 bg-white p-6 md:p-7 shadow-sm">
+          <div class="flex items-center justify-between gap-3 mb-3">
+            <span class="px-2.5 py-1 rounded-md bg-brand text-white text-xs font-bold">Skema 2 · Kontrak 1 Bulan</span>
+            <span class="text-xs font-semibold text-brand">Rekap Akhir Bulan</span>
+          </div>
+          <h3 class="text-lg font-bold text-neutral-900 mb-2">Kontrak Bulanan &amp; Rekap Tagihan Otomatis</h3>
+          <p class="text-sm text-neutral-600 leading-relaxed mb-4">
+            Cocok untuk pemasok langganan dan bahan rutin. Pengiriman setiap hari tetap melewati QC &amp; 3-Way Match, seluruh tagihan bersih beserta potongan direkap otomatis selama 1 bulan, dan dibayar 1x via VA di akhir bulan.
+          </p>
+          <div class="text-xs text-neutral-500 pt-3 border-t border-neutral-200">
+            Menjaga arus kas dapur besar tetap lega sekaligus menghapus beban transfer &amp; rekap manual 30 hari.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 MODUL APLIKASI -->
+  <section id="modul" class="py-16 md:py-20 bg-white">
+    <div class="max-w-6xl mx-auto px-5 md:px-8">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+        <div class="max-w-2xl">
+          <div class="text-xs font-bold uppercase tracking-wider text-brand mb-2">Arsitektur Aplikasi Web</div>
+          <h2 class="text-2xl md:text-3xl font-extrabold tracking-tight text-neutral-900">
+            5 Modul Ringkas dalam Satu Ruang Kerja Manajer Dapur
+          </h2>
+        </div>
+        <a href="{% url 'pengadaan:index' %}" class="text-sm font-semibold text-brand hover:underline">
+          Masuk ke Ruang Kerja →
+        </a>
+      </div>
+
+      <div class="grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        <a href="{% url 'pengadaan:index' %}" class="group rounded-xl border border-neutral-200 hover:border-brand p-5 bg-white hover:bg-emerald-50/30 transition-all">
+          <div class="text-xs font-bold text-brand mb-2">Modul 01</div>
+          <h3 class="font-bold text-neutral-900 group-hover:text-brand mb-1.5">Pengadaan</h3>
+          <p class="text-xs text-neutral-600 leading-relaxed">Buat, pantau, ajukan ulang &amp; jalankan seluruh workflow sampai selesai.</p>
+        </a>
+
+        <a href="{% url 'menu:index' %}" class="group rounded-xl border border-neutral-200 hover:border-brand p-5 bg-white hover:bg-emerald-50/30 transition-all">
+          <div class="text-xs font-bold text-brand mb-2">Modul 02</div>
+          <h3 class="font-bold text-neutral-900 group-hover:text-brand mb-1.5">Penyusunan Menu</h3>
+          <p class="text-xs text-neutral-600 leading-relaxed">Kelola daftar menu, resep per porsi, batas anggaran &amp; bahan pengganti.</p>
+        </a>
+
+        <a href="{% url 'pemasok:index' %}" class="group rounded-xl border border-neutral-200 hover:border-brand p-5 bg-white hover:bg-emerald-50/30 transition-all">
+          <div class="text-xs font-bold text-brand mb-2">Modul 03</div>
+          <h3 class="font-bold text-neutral-900 group-hover:text-brand mb-1.5">Daftar Pemasok</h3>
+          <p class="text-xs text-neutral-600 leading-relaxed">Kelola pemasok langganan, kontrak bulanan &amp; direktori jaringan terverifikasi.</p>
+        </a>
+
+        <a href="{% url 'keuangan:index' %}" class="group rounded-xl border border-neutral-200 hover:border-brand p-5 bg-white hover:bg-emerald-50/30 transition-all">
+          <div class="text-xs font-bold text-brand mb-2">Modul 04</div>
+          <h3 class="font-bold text-neutral-900 group-hover:text-brand mb-1.5">Keuangan</h3>
+          <p class="text-xs text-neutral-600 leading-relaxed">Tagihan per kirim (VA), rekap kontrak bulanan, pengeluaran darurat &amp; riwayat.</p>
+        </a>
+
+        <a href="{% url 'profil:index' %}" class="group rounded-xl border border-neutral-200 hover:border-brand p-5 bg-white hover:bg-emerald-50/30 transition-all">
+          <div class="text-xs font-bold text-brand mb-2">Modul 05</div>
+          <h3 class="font-bold text-neutral-900 group-hover:text-brand mb-1.5">Profil</h3>
+          <p class="text-xs text-neutral-600 leading-relaxed">Profil manajer, cabang dapur, nomor WhatsApp resmi &amp; pengaturan batas waktu.</p>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA BANNER -->
+  <section class="pb-16 md:pb-20">
+    <div class="max-w-6xl mx-auto px-5 md:px-8">
+      <div class="rounded-2xl bg-brand text-white px-7 py-10 md:px-12 md:py-12 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+        <div class="max-w-xl">
+          <h2 class="text-2xl md:text-3xl font-extrabold tracking-tight mb-2">
+            Siap Mengelola Pengadaan Dapur Lebih Transparan &amp; Terkendali?
+          </h2>
+          <p class="text-sm text-emerald-100 leading-relaxed">
+            Buka ruang kerja KulakAI sekarang untuk melihat struktur 5 modul yang siap dikembangkan sesuai alur swimlane.
+          </p>
+        </div>
+        <a href="{% url 'pengadaan:index' %}"
+          class="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-white hover:bg-emerald-50 text-brand text-sm font-bold shadow-sm shrink-0 transition-colors">
+          <span>Buka Aplikasi KulakAI</span>
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="border-t border-neutral-200 bg-neutral-50 py-8">
+    <div class="max-w-6xl mx-auto px-5 md:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-neutral-500">
+      <div class="flex items-center gap-2">
+        <span class="w-5 h-5 rounded bg-brand text-white font-bold text-[10px] inline-flex items-center justify-center">K</span>
+        <span class="font-semibold text-neutral-800">KulakAI</span>
+        <span>· Agentic B2B Food Procurement</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-4">
+        <a href="{% url 'pengadaan:index' %}" class="hover:text-brand">Pengadaan</a>
+        <a href="{% url 'menu:index' %}" class="hover:text-brand">Penyusunan Menu</a>
+        <a href="{% url 'pemasok:index' %}" class="hover:text-brand">Daftar Pemasok</a>
+        <a href="{% url 'keuangan:index' %}" class="hover:text-brand">Keuangan</a>
+        <a href="{% url 'profil:index' %}" class="hover:text-brand">Profil</a>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>
