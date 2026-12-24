@@ -86,3 +86,40 @@ Dokumen spesifikasi **Models, Views, dan Templates (MVT)** untuk seluruh 5 modul
 
 - `menu_dashboard.html` : Halaman utama modul Penyusunan Menu untuk melihat dan mengelola daftar menu beserta komponen resepnya
 - `menu_form.html` : Formulir untuk menambah atau mengedit menu beserta baris komponen bahan secara dinamis
+
+---
+
+## 3. `finance` Module
+
+**Models:**
+
+- **Model `Invoice`** *(Tagihan & Catatan Pengeluaran — mencakup Per Kirim VA, Rekap Kontrak Bulanan, dan Beli Mandiri Darurat)*
+  - `id` : UUID unik yang dimiliki setiap tagihan/pengeluaran
+  - `kitchen` : `ForeignKey` ke `KitchenProfile`, dapur pemilik tagihan
+  - `supplier` : `ForeignKey` ke `Supplier` (`null=True, blank=True`), pemasok penerima pembayaran (kosong jika beli mandiri darurat)
+  - `purchase_order` : `ForeignKey` ke `PurchaseOrder` (`null=True, blank=True`), referensi PO terkait
+  - `invoice_type` : Jenis tagihan (`PER_DELIVERY` / `MONTHLY_CONTRACT` / `EMERGENCY`)
+  - `billing_period` : Periode bulan penagihan (format `YYYY-MM`, mis. `2026-12`)
+  - `description` : Keterangan singkat tagihan atau nama bahan yang dibeli mandiri
+  - `gross_amount` : Nominal awal tagihan sebelum potongan (`DecimalField`)
+  - `deduction_amount` : Total potongan selisih hasil 3-Way Match (`DecimalField`, default `0`)
+  - `net_amount` : Nominal tagihan bersih yang wajib dibayar (`DecimalField`)
+  - `va_number` : Nomor Virtual Account tujuan pembayaran (`CharField`, kosong jika darurat tunai)
+  - `receipt_photo` : `ImageField`, foto nota/bukti pembelian darurat (opsional)
+  - `status` : Status tagihan (`IN_RECAP` / `UNPAID` / `PAID`)
+  - `paid_at` : Waktu pelunasan tercatat (`DateTimeField`, opsional)
+  - `created_at` : Waktu tagihan dibuat
+
+**Views (Method):**
+
+- `finance_view()` : Menampilkan dasbor Keuangan (ringkasan total belanja & potongan, filter tagihan per kirim VA, rekap bulanan, pengeluaran darurat, serta riwayat pembayaran)
+  - Auth: Manager
+- `invoice_pay()` : Mengonfirmasi pelunasan tagihan bersih (per kirim maupun rekap bulanan — sekalian mengirim rekap bulanan & VA ke WA pemasok jika kontrak bulanan) menjadi `PAID` dan menyimpan riwayat
+  - Auth: Manager
+- `invoice_create()` : Mencatat pengeluaran beli mandiri / ubah menu darurat (`invoice_type = EMERGENCY`)
+  - Auth: Manager
+
+**Templates:**
+
+- `finance_dashboard.html` : Halaman utama modul Keuangan berisi ringkasan pengeluaran, daftar tagihan per kirim VA, rekap bulanan, pengeluaran darurat, dan riwayat pembayaran
+- `invoice_form.html` : Formulir untuk mencatat pengeluaran beli mandiri / darurat
