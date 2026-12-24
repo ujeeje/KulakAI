@@ -1,6 +1,6 @@
 from django.apps import AppConfig
 
 
-class PemasokConfig(AppConfig):
+class ProcurementConfig(AppConfig):
     default_auto_field = "django.db.models.BigAutoField"
-    name = "pemasok"
+    name = "procurement"

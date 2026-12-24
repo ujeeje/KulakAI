@@ -1,13 +1,15 @@
 # KulakAI Web
 
-Kerangka aplikasi web Django 5.2 + **Tailwind CSS** dengan **Landing Page** (`/`) dan **5 folder modul utama (masih kosongan)**:
+Kerangka aplikasi web Django 5.2 + **Tailwind CSS** dengan **Landing Page** (`/`) dan **5 modul utama**:
 
 - `/` → **Landing Page KulakAI** (`templates/landing.html`)
-1. `pengadaan/` → `/pengadaan/` (**Pengadaan**)
+1. `procurement/` → `/procurement/` (**Pengadaan**)
 2. `menu/` → `/menu/` (**Penyusunan Menu**)
-3. `pemasok/` → `/pemasok/` (**Daftar Pemasok**)
-4. `keuangan/` → `/keuangan/` (**Keuangan**)
-5. `profil/` → `/profil/` (**Profil**)
+3. `suppliers/` → `/suppliers/` (**Daftar Pemasok**)
+4. `finance/` → `/finance/` (**Keuangan**)
+5. `profiles/` → `/profiles/` (**Profil**)
+
+Rancangan MVT tiap modul didokumentasikan di [PRD.md](./PRD.md).
 
 ## Menjalankan Lokal
 

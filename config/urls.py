@@ -11,11 +11,11 @@ urlpatterns = [
     # Landing Page
     path("", TemplateView.as_view(template_name="landing.html"), name="landing"),
     # 5 Modul Utama KulakAI
-    path("pengadaan/", include("pengadaan.urls")),
+    path("procurement/", include("procurement.urls")),
     path("menu/", include("menu.urls")),
-    path("pemasok/", include("pemasok.urls")),
-    path("keuangan/", include("keuangan.urls")),
-    path("profil/", include("profil.urls")),
+    path("suppliers/", include("suppliers.urls")),
+    path("finance/", include("finance.urls")),
+    path("profiles/", include("profiles.urls")),
     # Django Admin
     path("admin/", admin.site.urls),
 ]

@@ -46,7 +46,7 @@
       </nav>
 
       <div class="flex items-center gap-2.5">
-        <a href="{% url 'pengadaan:index' %}"
+        <a href="{% url 'procurement:index' %}"
           class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-brand hover:bg-brand-hover text-white text-sm font-semibold transition-colors shadow-sm">
           <span>Buka Aplikasi</span>
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
@@ -75,7 +75,7 @@
         </p>
 
         <div class="flex flex-wrap items-center gap-3 pt-1">
-          <a href="{% url 'pengadaan:index' %}"
+          <a href="{% url 'procurement:index' %}"
             class="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-brand hover:bg-brand-hover text-white text-sm font-semibold shadow-sm transition-colors">
             <span>Masuk ke Aplikasi</span>
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
@@ -346,13 +346,13 @@
             5 Modul Ringkas dalam Satu Ruang Kerja Manajer Dapur
           </h2>
         </div>
-        <a href="{% url 'pengadaan:index' %}" class="text-sm font-semibold text-brand hover:underline">
+        <a href="{% url 'procurement:index' %}" class="text-sm font-semibold text-brand hover:underline">
           Masuk ke Ruang Kerja →
         </a>
       </div>
 
       <div class="grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
-        <a href="{% url 'pengadaan:index' %}" class="group rounded-xl border border-neutral-200 hover:border-brand p-5 bg-white hover:bg-emerald-50/30 transition-all">
+        <a href="{% url 'procurement:index' %}" class="group rounded-xl border border-neutral-200 hover:border-brand p-5 bg-white hover:bg-emerald-50/30 transition-all">
           <div class="text-xs font-bold text-brand mb-2">Modul 01</div>
           <h3 class="font-bold text-neutral-900 group-hover:text-brand mb-1.5">Pengadaan</h3>
           <p class="text-xs text-neutral-600 leading-relaxed">Buat, pantau, ajukan ulang &amp; jalankan seluruh workflow sampai selesai.</p>
@@ -364,19 +364,19 @@
           <p class="text-xs text-neutral-600 leading-relaxed">Kelola daftar menu, resep per porsi, batas anggaran &amp; bahan pengganti.</p>
         </a>
 
-        <a href="{% url 'pemasok:index' %}" class="group rounded-xl border border-neutral-200 hover:border-brand p-5 bg-white hover:bg-emerald-50/30 transition-all">
+        <a href="{% url 'suppliers:index' %}" class="group rounded-xl border border-neutral-200 hover:border-brand p-5 bg-white hover:bg-emerald-50/30 transition-all">
           <div class="text-xs font-bold text-brand mb-2">Modul 03</div>
           <h3 class="font-bold text-neutral-900 group-hover:text-brand mb-1.5">Daftar Pemasok</h3>
           <p class="text-xs text-neutral-600 leading-relaxed">Kelola pemasok langganan, kontrak bulanan &amp; direktori jaringan terverifikasi.</p>
         </a>
 
-        <a href="{% url 'keuangan:index' %}" class="group rounded-xl border border-neutral-200 hover:border-brand p-5 bg-white hover:bg-emerald-50/30 transition-all">
+        <a href="{% url 'finance:index' %}" class="group rounded-xl border border-neutral-200 hover:border-brand p-5 bg-white hover:bg-emerald-50/30 transition-all">
           <div class="text-xs font-bold text-brand mb-2">Modul 04</div>
           <h3 class="font-bold text-neutral-900 group-hover:text-brand mb-1.5">Keuangan</h3>
           <p class="text-xs text-neutral-600 leading-relaxed">Tagihan per kirim (VA), rekap kontrak bulanan, pengeluaran darurat &amp; riwayat.</p>
         </a>
 
-        <a href="{% url 'profil:index' %}" class="group rounded-xl border border-neutral-200 hover:border-brand p-5 bg-white hover:bg-emerald-50/30 transition-all">
+        <a href="{% url 'profiles:index' %}" class="group rounded-xl border border-neutral-200 hover:border-brand p-5 bg-white hover:bg-emerald-50/30 transition-all">
           <div class="text-xs font-bold text-brand mb-2">Modul 05</div>
           <h3 class="font-bold text-neutral-900 group-hover:text-brand mb-1.5">Profil</h3>
           <p class="text-xs text-neutral-600 leading-relaxed">Profil manajer, cabang dapur, nomor WhatsApp resmi &amp; pengaturan batas waktu.</p>
@@ -397,7 +397,7 @@
             Buka ruang kerja KulakAI sekarang untuk melihat struktur 5 modul yang siap dikembangkan sesuai alur swimlane.
           </p>
         </div>
-        <a href="{% url 'pengadaan:index' %}"
+        <a href="{% url 'procurement:index' %}"
           class="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-white hover:bg-emerald-50 text-brand text-sm font-bold shadow-sm shrink-0 transition-colors">
           <span>Buka Aplikasi KulakAI</span>
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
@@ -415,11 +415,11 @@
         <span>· Agentic B2B Food Procurement</span>
       </div>
       <div class="flex flex-wrap items-center gap-4">
-        <a href="{% url 'pengadaan:index' %}" class="hover:text-brand">Pengadaan</a>
+        <a href="{% url 'procurement:index' %}" class="hover:text-brand">Pengadaan</a>
         <a href="{% url 'menu:index' %}" class="hover:text-brand">Penyusunan Menu</a>
-        <a href="{% url 'pemasok:index' %}" class="hover:text-brand">Daftar Pemasok</a>
-        <a href="{% url 'keuangan:index' %}" class="hover:text-brand">Keuangan</a>
-        <a href="{% url 'profil:index' %}" class="hover:text-brand">Profil</a>
+        <a href="{% url 'suppliers:index' %}" class="hover:text-brand">Daftar Pemasok</a>
+        <a href="{% url 'finance:index' %}" class="hover:text-brand">Keuangan</a>
+        <a href="{% url 'profiles:index' %}" class="hover:text-brand">Profil</a>
       </div>
     </div>
   </footer>

@@ -17,11 +17,11 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "django.contrib.humanize",
     # 5 Modul Utama KulakAI
-    "pengadaan",
+    "procurement",
     "menu",
-    "pemasok",
-    "keuangan",
-    "profil",
+    "suppliers",
+    "finance",
+    "profiles",
 ]
 
 MIDDLEWARE = [
@@ -47,7 +47,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
-                "profil.context_processors.kulakai_shell",
+                "profiles.context_processors.kulakai_shell",
             ],
         },
     },
@@ -67,7 +67,7 @@ else:
         }
     }
 
-AUTH_USER_MODEL = "profil.User"
+AUTH_USER_MODEL = "profiles.User"
 
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator", "OPTIONS": {"min_length": 6}},

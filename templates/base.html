@@ -60,15 +60,15 @@
         {% for item in nav_items %}
         <a href="{{ item.url }}" title="{{ item.label }}"
           class="flex items-center gap-2.5 h-9 px-2.5 rounded-md border text-[12.5px] whitespace-nowrap transition-colors {% if active_nav == item.key %}bg-brand/10 border-brand/30 text-brand font-semibold{% else %}border-transparent text-neutral-600 font-medium hover:bg-white hover:text-neutral-900{% endif %}">
-          {% if item.icon == 'pengadaan' %}
+          {% if item.icon == 'procurement' %}
             <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
           {% elif item.icon == 'menu' %}
             <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-          {% elif item.icon == 'pemasok' %}
+          {% elif item.icon == 'suppliers' %}
             <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-          {% elif item.icon == 'keuangan' %}
+          {% elif item.icon == 'finance' %}
             <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
-          {% elif item.icon == 'profil' %}
+          {% elif item.icon == 'profiles' %}
             <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>
           {% endif %}
           <span class="nav-label truncate">{{ item.label }}</span>
