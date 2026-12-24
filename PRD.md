@@ -8,7 +8,7 @@ Dokumen spesifikasi **Models, Views, dan Templates (MVT)** untuk seluruh 5 modul
 
 **Models:**
 
-- **Model `User`** *(custom auth model)*
+- **Model `User`**
   - `id` : UUID unik yang dimiliki setiap akun Manajer Dapur
   - `email` : Email unik untuk login Manajer Dapur
   - `full_name` : Nama lengkap Manajer Dapur
@@ -16,7 +16,7 @@ Dokumen spesifikasi **Models, Views, dan Templates (MVT)** untuk seluruh 5 modul
   - `is_active` : Status aktif akun (`BooleanField`)
   - `date_joined` : Waktu akun terdaftar
 
-- **Model `KitchenProfile`** *(1-to-1 dengan `User`)*
+- **Model `KitchenProfile`** 
   - `id` : UUID unik yang dimiliki setiap profil dapur
   - `manager` : `OneToOneField` ke `User`, relasi 1 dapur untuk 1 Manajer Dapur
   - `kitchen_name` : Nama dapur atau katering (mis. Katering Berkah Cikarang)
@@ -46,5 +46,43 @@ Dokumen spesifikasi **Models, Views, dan Templates (MVT)** untuk seluruh 5 modul
 
 - `login.html` : Halaman login Manajer Dapur
 - `register.html` : Halaman registrasi akun Manajer Dapur dan data dapur awal
-- `profile_detail.html` : Halaman utama modul Profil untuk melihat data manajer, dapur, nomor WA resmi, dan pengaturan aktif
+- `profile_dashboard.html` : Halaman utama modul Profil untuk melihat data manajer, dapur, nomor WA resmi, dan pengaturan aktif
 - `profile_form.html` : Formulir untuk mengedit profil manajer, identitas dapur, dan pengaturan batas waktu
+
+---
+
+## 2. `menu` Module
+
+**Models:**
+
+- **Model `Menu`** *(Daftar Menu Masakan)*
+  - `id` : UUID unik yang dimiliki setiap menu
+  - `kitchen` : `ForeignKey` ke `KitchenProfile`, dapur pemilik menu
+  - `menu_name` : Nama menu atau paket masakan (mis. Paket Ayam Bakar & Capcay)
+  - `description` : Deskripsi singkat atau catatan menu (opsional)
+  - `is_active` : Status aktif menu (`BooleanField`)
+  - `created_at` : Waktu menu dibuat
+
+- **Model `RecipeComponent`** *(Komponen Bahan Penyusun Resep per 1 Porsi)*
+  - `id` : UUID unik yang dimiliki setiap komponen bahan dalam resep
+  - `menu` : `ForeignKey` ke `Menu`, menu yang memiliki komponen bahan ini
+  - `item_name` : Nama item/bahan baku (mis. Ayam Broiler, Beras Medium, Wortel)
+  - `quantity` : Kuantitas atau takaran bahan per 1 porsi (`DecimalField`, mis. `0.115`)
+  - `unit` : Satuan bahan (`kg` / `gram` / `liter` / `pcs` / `ikat`)
+  - `max_unit_price` : Batas anggaran maksimal per satuan (`DecimalField`, acuan evaluasi harga di modul Pengadaan)
+
+**Views (Method):**
+
+- `menu_view()` : Menampilkan daftar menu beserta rincian komponen resepnya
+  - Auth: Manager
+- `menu_create()` : Menambahkan menu baru beserta komponen-komponen bahan per porsi
+  - Auth: Manager
+- `menu_update()` : Mengedit data menu serta menambah, mengubah, atau menghapus komponen bahan dalam resep
+  - Auth: Manager
+- `menu_delete()` : Menghapus atau menonaktifkan menu
+  - Auth: Manager
+
+**Templates:**
+
+- `menu_dashboard.html` : Halaman utama modul Penyusunan Menu untuk melihat dan mengelola daftar menu beserta komponen resepnya
+- `menu_form.html` : Formulir untuk menambah atau mengedit menu beserta baris komponen bahan secara dinamis
