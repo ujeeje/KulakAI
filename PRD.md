@@ -1,4 +1,4 @@
-# KulakAI Web — PRD (MVT Specification)
+# KulakAI Web — PRD
 
 Dokumen spesifikasi **Models, Views, dan Templates (MVT)** untuk seluruh 5 modul utama aplikasi web KulakAI, mengacu pada diagram swimlane alur pengadaan.
 
@@ -123,3 +123,36 @@ Dokumen spesifikasi **Models, Views, dan Templates (MVT)** untuk seluruh 5 modul
 
 - `finance_dashboard.html` : Halaman utama modul Keuangan berisi ringkasan pengeluaran, daftar tagihan per kirim VA, rekap bulanan, pengeluaran darurat, dan riwayat pembayaran
 - `invoice_form.html` : Formulir untuk mencatat pengeluaran beli mandiri / darurat
+
+---
+
+## 4. `suppliers` Module
+
+**Models:**
+
+- **Model `Supplier`** *(Pemasok Terverifikasi dalam Jaringan KulakAI)*
+  - `id` : UUID unik yang dimiliki setiap pemasok
+  - `supplier_name` : Nama usaha atau lapak pemasok (mis. CV Ayam Jaya Cikarang)
+  - `contact_name` : Nama pemilik atau admin pemasok yang dihubungi via WhatsApp
+  - `whatsapp_number` : Nomor WhatsApp aktif pemasok untuk menerima RFQ, PO, penolakan, & rekap tagihan
+  - `area` : Lokasi pasar atau wilayah operasional pemasok (mis. Pasar Induk Cibitung)
+  - `commodities` : Daftar bahan yang dipasok (mis. `Ayam Broiler, Telur Ayam`) untuk pencocokan otomatis oleh Agen
+  - `status` : Status skema relasi pemasok (`REGULAR` / `CONTRACT` — bayar per kirim / kontrak bulanan)
+  - `contract_unit_price` : Harga acuan kontrak bulanan per satuan (`DecimalField`, opsional jika `status = CONTRACT`)
+  - `reputation_score` : Skor reputasi skala `0`–`100` (`DecimalField`, default `95.0`; otomatis turun saat barang ditolak QC & diperbarui saat transaksi selesai)
+  - `is_verified` : Status verifikasi pemasok di jaringan KulakAI (`BooleanField`)
+  - `is_active` : Status aktif pemasok (`BooleanField`)
+
+**Views (Method):**
+
+- `supplier_view()` : Menampilkan daftar pemasok yang sedang/sudah pernah bertransaksi dengan dapur (filter `Semua`, `Regular`, dan `Contract`) beserta skor reputasi dan total transaksi
+  - Auth: Manager
+- `supplier_detail()` : Menampilkan detail pemasok, nomor WA, skor reputasi, status `REGULAR`/`CONTRACT`, dan riwayat transaksi bersama
+  - Auth: Manager
+- `supplier_status_update()` : Mengubah status pemasok antara `REGULAR` dan `CONTRACT` (beserta harga acuan kontrak jika `CONTRACT`)
+  - Auth: Manager
+
+**Templates:**
+
+- `supplier_dashboard.html` : Halaman utama modul Daftar Pemasok yang otomatis terisi dari pemasok yang sedang/sudah pernah bertransaksi, lengkap dengan filter `Regular` / `Contract`
+- `supplier_detail.html` : Halaman detail pemasok, riwayat transaksi, serta pengaturan status `Regular` / `Contract`
