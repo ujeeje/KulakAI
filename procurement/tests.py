@@ -187,3 +187,5 @@ class ProcurementWorkflowTests(TestCase):
         self.assertEqual(backup_po.status, PurchaseOrder.Status.COMPLETED)
         self.assertEqual(cycle.status, ProcurementCycle.Status.COMPLETED)
         self.assertEqual(Invoice.objects.filter(kitchen=self.kitchen).count(), 2)
+
+

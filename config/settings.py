@@ -1,8 +1,10 @@
 import os
 from pathlib import Path
 import dj_database_url
+from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
+load_dotenv(BASE_DIR / ".env")
 
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "kulakai-dev-secret-key-change-in-production-2026")
 DEBUG = os.environ.get("DJANGO_DEBUG", "True").lower() in ("1", "true", "yes")
@@ -22,6 +24,8 @@ INSTALLED_APPS = [
     "suppliers",
     "finance",
     "profiles",
+    # Modul Khusus AI & WhatsApp Agent
+    "agent",
 ]
 
 MIDDLEWARE = [
@@ -100,3 +104,28 @@ MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+# Konfigurasi AI Agent — Google AI Studio (Murni tanpa fallback OpenRouter)
+# Stage 1 (Gatekeeper): gemini-decision-2 -> gemini-decision-1 (Decisions API, 0 output tokens)
+# Stage 2 (Text/JSON) : gemma-4-26b-a4b-it -> gemma-4-31b-it -> gemini-3.5-flash-lite -> gemini-3.1-flash-lite
+GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
+GEMINI_ENABLE_DECISION_GATE = os.environ.get("GEMINI_ENABLE_DECISION_GATE", "True").lower() in ("1", "true", "yes")
+GEMINI_DECISION_MODELS = [
+    m.strip()
+    for m in os.environ.get(
+        "GEMINI_DECISION_MODELS",
+        "gemini-decision-2,gemini-decision-1",
+    ).split(",")
+    if m.strip()
+]
+GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemma-4-26b-a4b-it").strip()
+GEMINI_FALLBACK_MODELS = [
+    m.strip()
+    for m in os.environ.get(
+        "GEMINI_FALLBACK_MODELS",
+        "gemma-4-26b-a4b-it,gemma-4-31b-it,gemini-3.5-flash-lite,gemini-3.1-flash-lite",
+    ).split(",")
+    if m.strip()
+]
+
+
