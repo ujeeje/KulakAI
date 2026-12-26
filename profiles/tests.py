@@ -75,3 +75,9 @@ class ProfilesModuleTests(TestCase):
         cookie = self.client.cookies["kulakai_sessionid"]
         self.assertTrue(cookie["httponly"])
         self.assertEqual(cookie["samesite"], "Lax")
+
+    def test_health_check_endpoint(self):
+        resp = self.client.get(reverse("health_check"))
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(resp.json(), {"status": "ok", "database": "ok"})
+        self.assertIn("no-cache", resp.headers.get("Cache-Control", ""))

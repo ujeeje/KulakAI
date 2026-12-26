@@ -102,16 +102,17 @@ TEMPLATES = [
 WSGI_APPLICATION = "config.wsgi.application"
 ASGI_APPLICATION = "config.asgi.application"
 
-DATABASE_URL = os.environ.get("DATABASE_URL")
+DATABASE_URL = os.environ.get("DATABASE_URL", "").strip()
 if DATABASE_URL:
+    is_postgres = DATABASE_URL.startswith(("postgres://", "postgresql://"))
     use_serverless_pool = IS_VERCEL or ":6543" in DATABASE_URL
     DATABASES = {
         "default": dj_database_url.parse(
             DATABASE_URL,
             conn_max_age=0 if use_serverless_pool else 600,
             conn_health_checks=not use_serverless_pool,
-            ssl_require=True,
-            disable_server_side_cursors=use_serverless_pool,
+            ssl_require=is_postgres,
+            disable_server_side_cursors=is_postgres and use_serverless_pool,
         )
     }
 else:
