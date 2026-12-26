@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}Register Kitchen — KulakAI{% endblock %}
+{% block auth_width %}max-w-2xl{% endblock %}
+
+{% block auth_content %}
+<div>
+  <h1 class="text-[26px] font-semibold tracking-[-0.025em] text-ink">Register kitchen</h1>
+  <p class="text-[13.5px] text-ink-secondary mt-1">
+    One manager account manages one isolated kitchen workspace, pre-connected to the verified supplier network.
+  </p>
+
+  <form method="post" action="{% url 'profiles:register' %}" class="mt-8 space-y-8">
+    {% csrf_token %}
+
+    <section class="space-y-4">
+      <h2 class="text-[12px] uppercase tracking-[0.08em] text-ink-muted">Manager Account</h2>
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-[13px] font-medium text-ink mb-1.5">Full name</label>
+          <input type="text" name="full_name" value="{{ form_data.full_name }}" required
+            placeholder="Budi Santoso"
+            class="w-full h-10 px-3 rounded border border-line-input bg-surface text-[14px] text-ink">
+        </div>
+        <div>
+          <label class="block text-[13px] font-medium text-ink mb-1.5">Email</label>
+          <input type="email" name="email" value="{{ form_data.email }}" required
+            placeholder="budi@kateringberkah.co.id"
+            class="w-full h-10 px-3 rounded border border-line-input bg-surface text-[14px] text-ink">
+        </div>
+        <div>
+          <label class="block text-[13px] font-medium text-ink mb-1.5">Password</label>
+          <input type="password" name="password" required minlength="6"
+            placeholder="Min. 6 characters"
+            class="w-full h-10 px-3 rounded border border-line-input bg-surface text-[14px] text-ink">
+        </div>
+        <div>
+          <label class="block text-[13px] font-medium text-ink mb-1.5">Confirm password</label>
+          <input type="password" name="password_confirm" required minlength="6"
+            placeholder="Repeat password"
+            class="w-full h-10 px-3 rounded border border-line-input bg-surface text-[14px] text-ink">
+        </div>
+      </div>
+    </section>
+
+    <section class="pt-6 border-t border-line space-y-4">
+      <h2 class="text-[12px] uppercase tracking-[0.08em] text-ink-muted">Kitchen &amp; Operations</h2>
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-[13px] font-medium text-ink mb-1.5">Kitchen name</label>
+          <input type="text" name="kitchen_name" value="{{ form_data.kitchen_name }}" required
+            placeholder="Katering Berkah Cikarang"
+            class="w-full h-10 px-3 rounded border border-line-input bg-surface text-[14px] text-ink">
+        </div>
+        <div>
+          <label class="block text-[13px] font-medium text-ink mb-1.5">Official WhatsApp number</label>
+          <input type="text" name="official_whatsapp_number" value="{{ form_data.official_whatsapp_number }}" required
+            placeholder="6281288990011"
+            class="w-full h-10 px-3 rounded border border-line-input bg-surface tabular text-[14px] text-ink">
+        </div>
+        <div>
+          <label class="block text-[13px] font-medium text-ink mb-1.5">Default daily portions</label>
+          <input type="number" name="daily_portion_capacity" value="{{ form_data.daily_portion_capacity }}" min="1" required
+            class="w-full h-10 px-3 rounded border border-line-input bg-surface tabular text-[14px] text-ink">
+        </div>
+        <div>
+          <label class="block text-[13px] font-medium text-ink mb-1.5">Default VA bank</label>
+          <select name="preferred_va_bank"
+            class="w-full h-10 px-3 rounded border border-line-input bg-surface text-[14px] text-ink">
+            {% for code, label in bank_choices %}
+            <option value="{{ code }}" {% if form_data.preferred_va_bank == code %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label class="block text-[13px] font-medium text-ink mb-1.5">WA reply timeout (minutes)</label>
+          <input type="number" name="rfq_timeout_minutes" value="{{ form_data.rfq_timeout_minutes }}" min="5" required
+            class="w-full h-10 px-3 rounded border border-line-input bg-surface tabular text-[14px] text-ink">
+        </div>
+        <div>
+          <label class="block text-[13px] font-medium text-ink mb-1.5">Delivery cutoff (QC)</label>
+          <input type="time" name="delivery_deadline" value="{{ form_data.delivery_deadline }}" required
+            class="w-full h-10 px-3 rounded border border-line-input bg-surface tabular text-[14px] text-ink">
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block text-[13px] font-medium text-ink mb-1.5">Delivery address (Surat Jalan destination)</label>
+          <textarea name="address" rows="2" required
+            placeholder="Kawasan Industri Jababeka, Cikarang, Bekasi"
+            class="w-full p-3 rounded border border-line-input bg-surface text-[14px] text-ink">{{ form_data.address }}</textarea>
+        </div>
+      </div>
+    </section>
+
+    <div class="pt-2 flex items-center gap-6">
+      <button type="submit"
+        class="h-10 px-5 rounded bg-brand hover:bg-brand-hover text-white text-[13.5px] font-medium transition-colors cursor-pointer">
+        Create Kitchen Workspace
+      </button>
+      <a href="{% url 'profiles:login' %}" class="text-[13.5px] text-ink-muted hover:text-ink">
+        Already registered? Sign in
+      </a>
+    </div>
+  </form>
+</div>
+{% endblock %}

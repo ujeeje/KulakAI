@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block breadcrumb %}
+<div class="mb-2 text-[12.5px] text-ink-muted">
+  <a href="{% url 'profiles:profile_view' %}" class="hover:text-ink">Kitchen Profile</a>
+  <span class="mx-1.5">/</span>
+  <span>Edit</span>
+</div>
+{% endblock %}
+
+{% block content %}
+<form method="post" action="{% url 'profiles:profile_update' %}" class="w-full space-y-10">
+  {% csrf_token %}
+
+  <section class="space-y-4">
+    <h2 class="text-[12px] uppercase tracking-[0.08em] text-ink-muted">Manager Credentials</h2>
+    <div class="grid sm:grid-cols-2 gap-4">
+      <div>
+        <label class="block text-[13px] font-medium text-ink mb-1.5">Full name</label>
+        <input type="text" name="full_name" value="{{ request.user.full_name }}" required
+          class="w-full h-10 px-3 rounded border border-line-input bg-surface text-[14px] text-ink">
+      </div>
+      <div>
+        <label class="block text-[13px] font-medium text-ink mb-1.5">Email</label>
+        <input type="email" name="email" value="{{ request.user.email }}" required
+          class="w-full h-10 px-3 rounded border border-line-input bg-surface text-[14px] text-ink">
+      </div>
+      <div class="sm:col-span-2">
+        <label class="block text-[13px] font-medium text-ink mb-1.5">
+          New password <span class="font-normal text-ink-muted">(leave blank to keep current)</span>
+        </label>
+        <input type="password" name="new_password" minlength="6" placeholder="Min. 6 characters"
+          class="w-full sm:max-w-xs h-10 px-3 rounded border border-line-input bg-surface text-[14px] text-ink">
+      </div>
+    </div>
+  </section>
+
+  <section class="pt-8 border-t border-line space-y-4">
+    <h2 class="text-[12px] uppercase tracking-[0.08em] text-ink-muted">Kitchen Identity</h2>
+    <div class="grid sm:grid-cols-2 gap-4">
+      <div>
+        <label class="block text-[13px] font-medium text-ink mb-1.5">Kitchen name</label>
+        <input type="text" name="kitchen_name" value="{{ kitchen.kitchen_name }}" required
+          class="w-full h-10 px-3 rounded border border-line-input bg-surface text-[14px] text-ink">
+      </div>
+      <div>
+        <label class="block text-[13px] font-medium text-ink mb-1.5">Official WhatsApp number</label>
+        <input type="text" name="official_whatsapp_number" value="{{ kitchen.official_whatsapp_number }}" required
+          class="w-full h-10 px-3 rounded border border-line-input bg-surface tabular text-[14px] text-ink">
+      </div>
+      <div class="sm:col-span-2">
+        <label class="block text-[13px] font-medium text-ink mb-1.5">Delivery address</label>
+        <textarea name="address" rows="2" required
+          class="w-full p-3 rounded border border-line-input bg-surface text-[14px] text-ink">{{ kitchen.address }}</textarea>
+      </div>
+    </div>
+  </section>
+
+  <section class="pt-8 border-t border-line space-y-4">
+    <h2 class="text-[12px] uppercase tracking-[0.08em] text-ink-muted">Thresholds &amp; Virtual Account</h2>
+    <div class="grid sm:grid-cols-2 gap-4">
+      <div>
+        <label class="block text-[13px] font-medium text-ink mb-1.5">Default daily portions</label>
+        <input type="number" name="daily_portion_capacity" value="{{ kitchen.daily_portion_capacity }}" min="1" required
+          class="w-full h-10 px-3 rounded border border-line-input bg-surface tabular text-[14px] text-ink">
+      </div>
+      <div>
+        <label class="block text-[13px] font-medium text-ink mb-1.5">Default VA bank</label>
+        <select name="preferred_va_bank"
+          class="w-full h-10 px-3 rounded border border-line-input bg-surface text-[14px] text-ink">
+          {% for code, label in bank_choices %}
+          <option value="{{ code }}" {% if kitchen.preferred_va_bank == code %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label class="block text-[13px] font-medium text-ink mb-1.5">WA reply timeout (minutes)</label>
+        <input type="number" name="rfq_timeout_minutes" value="{{ kitchen.rfq_timeout_minutes }}" min="5" required
+          class="w-full h-10 px-3 rounded border border-line-input bg-surface tabular text-[14px] text-ink">
+      </div>
+      <div>
+        <label class="block text-[13px] font-medium text-ink mb-1.5">Delivery cutoff (QC)</label>
+        <input type="time" name="delivery_deadline" value="{{ kitchen.delivery_deadline|time:'H:i' }}" required
+          class="w-full h-10 px-3 rounded border border-line-input bg-surface tabular text-[14px] text-ink">
+      </div>
+    </div>
+  </section>
+
+  <div class="pt-4 border-t border-line flex items-center gap-5">
+    <button type="submit"
+      class="h-10 px-5 rounded bg-brand hover:bg-brand-hover text-white text-[13.5px] font-medium transition-colors cursor-pointer">
+      Save Changes
+    </button>
+    <a href="{% url 'profiles:profile_view' %}" class="text-[13.5px] text-ink-muted hover:text-ink">
+      Cancel
+    </a>
+  </div>
+</form>
+{% endblock %}

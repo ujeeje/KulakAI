@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block breadcrumb %}
+<div class="mb-2 text-[12.5px] text-ink-muted">
+  <a href="{% url 'finance:finance_view' %}" class="hover:text-ink">Finance</a>
+  <span class="mx-1.5">/</span>
+  <span>Emergency Purchase</span>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="w-full space-y-8">
+
+  {% if linked_po %}
+  <div class="pb-5 border-b border-line">
+    <div class="text-[13px] font-semibold text-warn">Closing Emergency PO · {{ linked_po.po_number }}</div>
+    <p class="text-[13.5px] text-ink-secondary mt-1">
+      Saving this direct market expense automatically closes <strong>{{ linked_po.item_name }} ({{ linked_po.ordered_qty|qty }} {{ linked_po.unit }})</strong> into Completed status.
+    </p>
+  </div>
+  {% endif %}
+
+  <form method="post" enctype="multipart/form-data" class="space-y-5">
+    {% csrf_token %}
+    {% if linked_po %}
+    <input type="hidden" name="po_id" value="{{ linked_po.id }}">
+    {% endif %}
+
+    <div class="grid sm:grid-cols-3 gap-4">
+      <div>
+        <label class="block text-[13px] font-medium text-ink mb-1.5">Billing month</label>
+        <input type="month" name="billing_period" value="{{ form_data.billing_period }}" required
+          class="w-full h-10 px-3 rounded border border-line-input bg-surface tabular text-[14px] text-ink">
+      </div>
+      <div class="sm:col-span-2">
+        <label class="block text-[13px] font-medium text-ink mb-1.5">Amount paid (Rp)</label>
+        <input type="number" step="1" min="1" name="gross_amount" value="{{ form_data.gross_amount }}" required
+          placeholder="950000"
+          class="w-full h-10 px-3 rounded border border-line-input bg-surface tabular text-[14px] text-ink text-right">
+      </div>
+    </div>
+
+    <div>
+      <label class="block text-[13px] font-medium text-ink mb-1.5">Item &amp; purchase notes</label>
+      <input type="text" name="description" value="{{ form_data.description }}" required
+        placeholder="Direct market purchase: Cabai Merah 25 kg at Pasar Cikarang"
+        class="w-full h-10 px-3 rounded border border-line-input bg-surface text-[14px] text-ink">
+    </div>
+
+    <div>
+      <label class="block text-[13px] font-medium text-ink mb-1.5">
+        Receipt photo <span class="font-normal text-ink-muted">(optional)</span>
+      </label>
+      <input type="file" name="receipt_photo" accept="image/*"
+        class="w-full text-[13px] text-ink-secondary file:mr-3 file:py-1.5 file:px-3 file:rounded file:border file:border-line-input file:bg-subtle file:text-[12.5px] file:font-medium file:text-ink cursor-pointer">
+    </div>
+
+    <div class="pt-4 border-t border-line flex items-center gap-5">
+      <button type="submit"
+        class="h-10 px-5 rounded bg-brand hover:bg-brand-hover text-white text-[13.5px] font-medium transition-colors cursor-pointer">
+        Record Expense
+      </button>
+      <a href="{% url 'finance:finance_view' %}" class="text-[13.5px] text-ink-muted hover:text-ink">
+        Cancel
+      </a>
+    </div>
+  </form>
+
+</div>
+{% endblock %}

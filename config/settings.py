@@ -49,6 +49,9 @@ TEMPLATES = [
                 "django.contrib.messages.context_processors.messages",
                 "profiles.context_processors.kulakai_shell",
             ],
+            "builtins": [
+                "profiles.templatetags.kulakai_tags",
+            ],
         },
     },
 ]
@@ -68,6 +71,18 @@ else:
     }
 
 AUTH_USER_MODEL = "profiles.User"
+LOGIN_URL = "/profiles/login/"
+LOGIN_REDIRECT_URL = "/procurement/"
+LOGOUT_REDIRECT_URL = "/profiles/login/"
+
+# Explicit Session Cookie Authentication Configuration
+SESSION_ENGINE = "django.contrib.sessions.backends.db"
+SESSION_COOKIE_NAME = "kulakai_sessionid"
+SESSION_COOKIE_AGE = 60 * 60 * 24 * 7  # 7 days
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = "Lax"
+CSRF_COOKIE_NAME = "kulakai_csrftoken"
+CSRF_COOKIE_SAMESITE = "Lax"
 
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator", "OPTIONS": {"min_length": 6}},

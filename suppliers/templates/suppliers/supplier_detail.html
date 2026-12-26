@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+
+{% block breadcrumb %}
+<div class="mb-2 text-[12.5px] text-ink-muted">
+  <a href="{% url 'suppliers:supplier_view' %}" class="hover:text-ink">Suppliers</a>
+  <span class="mx-1.5">/</span>
+  <span>{{ supplier.supplier_name }}</span>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="space-y-12">
+
+  <!-- OPEN TYPOGRAPHIC SUMMARY -->
+  <section class="grid grid-cols-2 sm:grid-cols-4 gap-8 pb-8 border-b border-line">
+    <div>
+      <div class="text-[12px] text-ink-muted">Reputation Score</div>
+      <div class="mt-1 tabular text-[24px] font-semibold leading-none {% if supplier.reputation_score >= 90 %}text-ink{% elif supplier.reputation_score >= 75 %}text-warn{% else %}text-danger{% endif %}">
+        {{ supplier.reputation_score }}
+      </div>
+      <div class="text-[12px] text-ink-muted mt-1">out of 100</div>
+    </div>
+
+    <div>
+      <div class="text-[12px] text-ink-muted">Billing Term</div>
+      <div class="mt-1 text-[22px] font-semibold leading-none {% if supplier.status == 'CONTRACT' %}text-brand{% else %}text-ink{% endif %}">
+        {% if supplier.status == 'CONTRACT' %}Contract{% else %}Regular{% endif %}
+      </div>
+      <div class="text-[12px] text-ink-muted mt-1">
+        {% if supplier.status == 'CONTRACT' %}Monthly recap{% else %}Per-delivery VA{% endif %}
+      </div>
+    </div>
+
+    <div>
+      <div class="text-[12px] text-ink-muted">WhatsApp Contact</div>
+      <div class="mt-1 tabular text-[16px] font-semibold text-ink">{{ supplier.whatsapp_number }}</div>
+      <div class="text-[12px] text-ink-muted mt-0.5">{{ supplier.contact_name }}</div>
+    </div>
+
+    <div>
+      <div class="text-[12px] text-ink-muted">Settled Net Volume</div>
+      <div class="mt-1 tabular text-[20px] font-semibold text-ink leading-none">{{ total_net|idr }}</div>
+      <div class="text-[12px] text-ink-muted mt-1.5">{{ purchase_orders|length }} total POs</div>
+    </div>
+  </section>
+
+  <!-- VERTICAL SECTION 1: BILLING TERM & CONTRACT PRICING -->
+  <section class="w-full">
+    <h2 class="text-[16px] font-semibold text-ink">Billing Term &amp; Reference Prices</h2>
+    <p class="text-[13px] text-ink-secondary mt-0.5 mb-5">
+      Switch between per-delivery Virtual Account billing (Regular) and monthly consolidated billing (Contract).
+    </p>
+
+    <form method="post" action="{% url 'suppliers:supplier_status_update' supplier.id %}" class="space-y-6">
+      {% csrf_token %}
+
+      <div class="space-y-2.5">
+        <label class="flex items-baseline gap-3 cursor-pointer">
+          <input type="radio" name="status" value="REGULAR" {% if supplier.status == 'REGULAR' %}checked{% endif %}
+            class="accent-[#0B4F3A]">
+          <span>
+            <strong class="font-medium text-ink">Regular</strong>
+            <span class="text-[13px] text-ink-secondary ml-1.5">— Individual VA invoice generated after each Surat Jalan</span>
+          </span>
+        </label>
+
+        <label class="flex items-baseline gap-3 cursor-pointer">
+          <input type="radio" name="status" value="CONTRACT" {% if supplier.status == 'CONTRACT' %}checked{% endif %}
+            class="accent-[#0B4F3A]">
+          <span>
+            <strong class="font-medium text-ink">Contract</strong>
+            <span class="text-[13px] text-ink-secondary ml-1.5">— Deliveries accumulate into a single monthly recap invoice</span>
+          </span>
+        </label>
+      </div>
+
+      <div>
+        <div class="text-[12px] text-ink-muted mb-2">Contract unit prices (required when term is Contract)</div>
+        <table class="w-full border-collapse text-[13.5px]">
+          <tbody class="divide-y divide-line border-t border-b border-line">
+            {% for row in commodity_rows %}
+            <tr>
+              <td class="py-2.5 text-left text-ink">{{ row.name }}</td>
+              <td class="py-2 text-right w-48">
+                <input type="number" step="1" min="0" name="contract_price_{{ row.index }}" value="{{ row.price }}"
+                  placeholder="Rp / unit"
+                  class="w-40 h-9 px-2.5 rounded border border-line-input bg-surface tabular text-[13.5px] text-ink text-right">
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div>
+        <button type="submit"
+          class="h-9 px-4 rounded bg-brand hover:bg-brand-hover text-white text-[13px] font-medium transition-colors cursor-pointer">
+          Save Billing Term
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <!-- VERTICAL SECTION 2: PURCHASE ORDER LEDGER -->
+  <section class="pt-8 border-t border-line">
+    <h2 class="text-[16px] font-semibold text-ink mb-4">Purchase Order History</h2>
+
+    {% if purchase_orders %}
+    <div class="overflow-x-auto">
+      <table class="w-full border-collapse text-[13.5px]">
+        <thead>
+          <tr class="border-b border-line text-[12px] text-ink-muted">
+            <th class="py-2.5 pr-4 text-left font-medium">PO Number</th>
+            <th class="py-2.5 px-3 text-left font-medium">Date</th>
+            <th class="py-2.5 px-3 text-left font-medium">Item</th>
+            <th class="py-2.5 px-3 text-left font-medium">Status</th>
+            <th class="py-2.5 px-3 text-right font-medium">Ordered</th>
+            <th class="py-2.5 px-3 text-right font-medium">Received</th>
+            <th class="py-2.5 pl-3 text-right font-medium">Net Amount</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-line">
+          {% for po in purchase_orders %}
+          <tr>
+            <td class="py-3 pr-4 text-left tabular">
+              <a href="/procurement/po/{{ po.id }}/" class="font-medium text-ink hover:text-brand hover:underline">
+                {{ po.po_number }}
+              </a>
+            </td>
+            <td class="py-3 px-3 text-left text-ink-muted">{{ po.created_at|date:"d M Y" }}</td>
+            <td class="py-3 px-3 text-left text-ink">
+              {{ po.item_name }}
+              {% if po.is_backup %}<span class="text-[12px] text-warn ml-1">(Backup)</span>{% endif %}
+            </td>
+            <td class="py-3 px-3 text-left text-[13px]
+              {% if po.status == 'COMPLETED' %}text-brand font-medium
+              {% elif po.status == 'COMPLETED_ADJUSTED' %}text-warn font-medium
+              {% elif po.status == 'CANCELLED' %}text-ink-muted
+              {% else %}text-ink-secondary{% endif %}">
+              {{ po.status }}
+            </td>
+            <td class="py-3 px-3 text-right tabular text-ink-secondary">{{ po.ordered_qty|qty }} {{ po.unit }}</td>
+            <td class="py-3 px-3 text-right tabular text-ink-secondary">
+              {% if po.received_qty is not None %}{{ po.received_qty|qty }} {{ po.unit }}{% else %}—{% endif %}
+            </td>
+            <td class="py-3 pl-3 text-right tabular font-medium text-ink">{{ po.net_amount|idr }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="text-[13.5px] text-ink-muted">No purchase orders recorded with this supplier yet.</p>
+    {% endif %}
+  </section>
+
+</div>
+{% endblock %}

@@ -1,0 +1,317 @@
+{% extends "base.html" %}
+
+{% block breadcrumb %}
+<div class="mb-2 text-[12.5px] text-ink-muted flex flex-wrap items-center gap-1.5">
+  <a href="{% url 'procurement:procurement_view' %}" class="hover:text-ink">Procurement</a>
+  <span>/</span>
+  <a href="{% url 'procurement:cycle_detail' cycle.id %}" class="hover:text-ink">{{ cycle.menu.menu_name }}</a>
+  <span>/</span>
+  <span class="text-ink">{{ po.po_number }}</span>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="space-y-12">
+
+  <!-- SIBLING PO LINKS FOR SPLIT-PO CYCLES (NO BUTTON BOXES) -->
+  {% if sibling_pos|length > 1 %}
+  <div class="pb-3 border-b border-line flex flex-wrap items-center gap-5 text-[13px]">
+    <span class="text-ink-muted">Cycle POs:</span>
+    {% for sib in sibling_pos %}
+    <a href="{% url 'procurement:po_detail' sib.id %}"
+      class="tabular {% if sib.id == po.id %}font-semibold text-ink underline underline-offset-4{% else %}text-ink-muted hover:text-ink{% endif %}">
+      {{ sib.po_number }} ({{ sib.item_name }})
+    </a>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- 1. PURCHASE ORDER SPECIFICATION (STRICT LEFT-ALIGNED KEY-VALUE + RIGHT-ALIGNED LEDGER) -->
+  <section>
+    <h2 class="text-[12px] uppercase tracking-[0.08em] text-ink-muted mb-4">
+      Purchase Order Specification
+    </h2>
+
+    <dl class="divide-y divide-line border-t border-b border-line text-[14px]">
+      <div class="py-3 grid sm:grid-cols-[200px_1fr] gap-1">
+        <dt class="text-ink-muted">Supplier</dt>
+        <dd class="text-left">
+          <a href="{% url 'suppliers:supplier_detail' po.supplier.id %}" class="font-medium text-ink hover:text-brand hover:underline">
+            {{ po.supplier.supplier_name }}
+          </a>
+          <span class="text-ink-muted text-[13px] ml-2">· WA <span class="tabular">{{ po.supplier.whatsapp_number }}</span> · Score <span class="tabular">{{ po.supplier.reputation_score }}</span></span>
+        </dd>
+      </div>
+      <div class="py-3 grid sm:grid-cols-[200px_1fr] gap-1">
+        <dt class="text-ink-muted">Billing term</dt>
+        <dd class="text-left text-ink">{{ po.supplier.status|title }}</dd>
+      </div>
+      <div class="py-3 grid sm:grid-cols-[200px_1fr] gap-1">
+        <dt class="text-ink-muted">Current status</dt>
+        <dd class="text-left font-medium
+          {% if po.status == 'COMPLETED' %}text-brand
+          {% elif po.status == 'COMPLETED_ADJUSTED' or po.status == 'PENDING_BACKUP_APPROVAL' %}text-warn
+          {% elif po.status == 'EMERGENCY_MANUAL' or po.status == 'CANCELLED' %}text-danger
+          {% else %}text-ink{% endif %}">
+          {{ po.status }}{% if po.is_backup %} (Backup PO){% endif %}
+        </dd>
+      </div>
+    </dl>
+
+    <!-- NUMERIC BREAKDOWN TABLE -->
+    <table class="w-full border-collapse text-[13.5px] mt-6">
+      <thead>
+        <tr class="border-b border-line text-[12px] text-ink-muted">
+          <th class="py-2 text-left font-medium">Commodity</th>
+          <th class="py-2 text-right font-medium">Ordered</th>
+          <th class="py-2 text-right font-medium">Unit Price</th>
+          <th class="py-2 text-right font-medium">Shipping</th>
+          <th class="py-2 text-right font-medium">Gross</th>
+          <th class="py-2 text-right font-medium">Deduction</th>
+          <th class="py-2 text-right font-medium">Locked Net</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="border-b border-line">
+          <td class="py-3 text-left font-medium text-ink">{{ po.item_name }}</td>
+          <td class="py-3 text-right tabular text-ink">{{ po.ordered_qty|qty }} {{ po.unit }}</td>
+          <td class="py-3 text-right tabular text-ink-secondary">{{ po.agreed_unit_price|idr }}</td>
+          <td class="py-3 text-right tabular text-ink-secondary">{{ po.shipping_fee|idr }}</td>
+          <td class="py-3 text-right tabular text-ink-secondary">{{ po.gross_amount|idr }}</td>
+          <td class="py-3 text-right tabular {% if po.deduction_amount > 0 %}text-danger{% else %}text-ink-muted{% endif %}">
+            {% if po.deduction_amount > 0 %}-{{ po.deduction_amount|idr }}{% else %}Rp 0{% endif %}
+          </td>
+          <td class="py-3 text-right tabular font-semibold text-ink">{{ po.net_amount|idr }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 2. STAGE 04 / 05 ACTION IN VERTICAL SEQUENCE -->
+  {% if po.status == 'ISSUED' %}
+  <section class="w-full">
+    <h2 class="text-[17px] font-semibold text-ink">Stage 04 · Physical QC &amp; Surat Jalan Sign-off</h2>
+    <p class="text-[13.5px] text-ink-secondary mt-1 mb-6">
+      Record the physical inspection outcome agreed with the delivery driver on the Surat Jalan.
+    </p>
+
+    <form method="post" action="{% url 'procurement:po_receive' po.id %}" enctype="multipart/form-data" class="space-y-6">
+      {% csrf_token %}
+
+      <div class="space-y-4">
+        <label class="flex items-start gap-3 cursor-pointer">
+          <input type="radio" name="outcome" value="COMPLETED" checked class="mt-1 accent-[#0B4F3A] outcome-radio">
+          <div>
+            <div class="font-medium text-ink">Full Match ({{ po.ordered_qty|qty }} {{ po.unit }} accepted)</div>
+            <div class="text-[13px] text-ink-secondary">Freshness and weight match the PO. Closes in one click without photo upload.</div>
+          </div>
+        </label>
+
+        <label class="flex items-start gap-3 cursor-pointer">
+          <input type="radio" name="outcome" value="COMPLETED_ADJUSTED" class="mt-1 accent-[#0B4F3A] outcome-radio">
+          <div>
+            <div class="font-medium text-ink">Weight Adjustment on Surat Jalan</div>
+            <div class="text-[13px] text-ink-secondary">Enter actual accepted weight and attach the signed Surat Jalan photo to deduct the invoice automatically.</div>
+          </div>
+        </label>
+
+        <label class="flex items-start gap-3 cursor-pointer">
+          <input type="radio" name="outcome" value="REJECTED" class="mt-1 accent-[#B91C1C] outcome-radio">
+          <div>
+            <div class="font-medium text-danger">Reject Load / Failed Delivery</div>
+            <div class="text-[13px] text-ink-secondary">Goods returned with driver. Lowers supplier reputation score and queues a verified backup supplier.</div>
+          </div>
+        </label>
+      </div>
+
+      <!-- CONDITIONAL WEIGHT ADJUSTMENT INPUTS -->
+      <div id="adjustmentFields" class="hidden pt-4 border-t border-line space-y-4">
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-[13px] font-medium text-ink mb-1.5">Actual accepted weight ({{ po.unit }})</label>
+            <input id="receivedQtyInput" type="number" step="0.001" min="0.001" max="{{ po.ordered_qty }}"
+              name="received_qty" placeholder="58.5"
+              class="w-full h-10 px-3 rounded border border-line-input bg-surface tabular text-[14px] text-ink text-right">
+          </div>
+          <div>
+            <div class="text-[13px] font-medium text-ink mb-1.5">Calculated adjustment</div>
+            <div class="h-10 flex items-center justify-between border-b border-line tabular text-[13.5px]">
+              <span id="liveDeduction" class="text-danger">-Rp 0</span>
+              <span id="liveNet" class="font-semibold text-ink">{{ po.gross_amount|idr }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[13px] font-medium text-ink mb-1.5">Signed Surat Jalan photo</label>
+          <input type="file" name="delivery_note_photo" accept="image/*"
+            class="w-full text-[13px] text-ink-secondary file:mr-3 file:py-1.5 file:px-3 file:rounded file:border file:border-line-input file:bg-subtle file:text-[12.5px] file:font-medium file:text-ink cursor-pointer">
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-[13px] font-medium text-ink mb-1.5">
+          Surat Jalan notes <span class="font-normal text-ink-muted">(optional)</span>
+        </label>
+        <input type="text" name="receiving_notes"
+          placeholder="Arrived 04:45 WIB / Short 1.5 kg co-signed by driver"
+          class="w-full h-10 px-3 rounded border border-line-input bg-surface text-[14px] text-ink">
+      </div>
+
+      <div class="pt-2">
+        <button type="submit"
+          class="h-10 px-5 rounded bg-brand hover:bg-brand-hover text-white text-[13.5px] font-medium transition-colors cursor-pointer">
+          Confirm Surat Jalan
+        </button>
+      </div>
+    </form>
+  </section>
+
+  {% elif po.status == 'PENDING_BACKUP_APPROVAL' and po.proposed_backup_supplier %}
+  <section class="w-full">
+    <div class="text-[12px] uppercase tracking-[0.08em] text-warn">Manager Approval Required</div>
+    <h2 class="text-[18px] font-semibold text-ink mt-0.5">Approve Backup Supplier</h2>
+    <p class="text-[13.5px] text-ink-secondary mt-1 mb-5">
+      Delivery from <strong>{{ po.supplier.supplier_name }}</strong> was rejected ({{ po.receiving_notes }}). Approve the highest-ranked verified backup below to dispatch a replacement PO for <strong>{{ po.ordered_qty|qty }} {{ po.unit }} {{ po.item_name }}</strong>:
+    </p>
+
+    <dl class="divide-y divide-line border-t border-b border-line text-[14px] mb-6">
+      <div class="py-3 grid sm:grid-cols-[200px_1fr] gap-1">
+        <dt class="text-ink-muted">Proposed supplier</dt>
+        <dd class="font-semibold text-ink text-left">{{ po.proposed_backup_supplier.supplier_name }}</dd>
+      </div>
+      <div class="py-3 grid sm:grid-cols-[200px_1fr] gap-1">
+        <dt class="text-ink-muted">Location &amp; WhatsApp</dt>
+        <dd class="text-ink-secondary text-left">{{ po.proposed_backup_supplier.area }} · <span class="tabular">{{ po.proposed_backup_supplier.whatsapp_number }}</span></dd>
+      </div>
+      <div class="py-3 grid sm:grid-cols-[200px_1fr] gap-1">
+        <dt class="text-ink-muted">Reputation score</dt>
+        <dd class="tabular font-semibold text-ink text-left">{{ po.proposed_backup_supplier.reputation_score }} / 100</dd>
+      </div>
+    </dl>
+
+    <div class="flex flex-wrap items-center gap-6">
+      <form method="post" action="{% url 'procurement:backup_approve' po.id %}">
+        {% csrf_token %}
+        <input type="hidden" name="decision" value="approve">
+        <button type="submit"
+          class="h-10 px-5 rounded bg-brand hover:bg-brand-hover text-white text-[13.5px] font-medium transition-colors cursor-pointer">
+          Approve &amp; Send Backup PO via WhatsApp
+        </button>
+      </form>
+
+      <form method="post" action="{% url 'procurement:backup_approve' po.id %}">
+        {% csrf_token %}
+        <input type="hidden" name="decision" value="reject">
+        <button type="submit" class="text-[13.5px] text-ink-muted hover:text-ink cursor-pointer">
+          Skip &amp; propose next candidate
+        </button>
+      </form>
+    </div>
+  </section>
+
+  {% elif po.status == 'EMERGENCY_MANUAL' %}
+  <section class="w-full">
+    <div class="text-[12px] uppercase tracking-[0.08em] text-danger">Network Backup Exhausted</div>
+    <h2 class="text-[18px] font-semibold text-ink mt-0.5">Direct Market Purchase Required</h2>
+    <p class="text-[13.5px] text-ink-secondary mt-1 mb-5">
+      All verified network suppliers for <strong>{{ po.item_name }}</strong> have been exhausted. Purchase directly at market and log the expense to close this PO.
+    </p>
+    <a href="/finance/emergency/create/?po_id={{ po.id }}"
+      class="inline-flex items-center h-10 px-5 rounded bg-brand hover:bg-brand-hover text-white text-[13.5px] font-medium transition-colors">
+      Log Emergency Purchase in Finance →
+    </a>
+  </section>
+
+  {% elif po.status == 'COMPLETED' or po.status == 'COMPLETED_ADJUSTED' %}
+  <section class="w-full">
+    <div class="text-[12px] uppercase tracking-[0.08em] text-brand">Stage 05 · Completed</div>
+    <h2 class="text-[18px] font-semibold text-ink mt-0.5">Surat Jalan Locked &amp; Posted to Finance</h2>
+
+    <dl class="divide-y divide-line border-t border-b border-line text-[14px] mt-4">
+      <div class="py-3 grid sm:grid-cols-[200px_1fr] gap-1">
+        <dt class="text-ink-muted">Accepted quantity</dt>
+        <dd class="tabular font-medium text-ink text-left">{{ po.received_qty|default:po.ordered_qty|qty }} / {{ po.ordered_qty|qty }} {{ po.unit }}</dd>
+      </div>
+      {% if po.receiving_notes %}
+      <div class="py-3 grid sm:grid-cols-[200px_1fr] gap-1">
+        <dt class="text-ink-muted">Receiving notes</dt>
+        <dd class="text-ink-secondary text-left">{{ po.receiving_notes }}</dd>
+      </div>
+      {% endif %}
+      {% if po.delivery_note_photo %}
+      <div class="py-3 grid sm:grid-cols-[200px_1fr] gap-1">
+        <dt class="text-ink-muted">Surat Jalan archive</dt>
+        <dd class="text-left">
+          <a href="{{ po.delivery_note_photo.url }}" target="_blank" class="font-medium text-brand hover:underline">Open uploaded photo ↗</a>
+        </dd>
+      </div>
+      {% endif %}
+      {% if linked_invoice %}
+      <div class="py-3 grid sm:grid-cols-[200px_1fr] gap-1">
+        <dt class="text-ink-muted">Finance ledger status</dt>
+        <dd class="text-left">
+          <span class="font-medium text-ink">{{ linked_invoice.status }}</span>
+          <span class="text-ink-muted ml-2">
+            {% if linked_invoice.va_number %}· <span class="tabular">{{ linked_invoice.va_number }}</span>{% else %}· Monthly Contract ({{ linked_invoice.billing_period }}){% endif %}
+          </span>
+        </dd>
+      </div>
+      {% endif %}
+    </dl>
+
+    <div class="mt-5">
+      <a href="{% url 'finance:finance_view' %}" class="text-[13.5px] font-semibold text-brand hover:underline">
+        Open Finance Ledger →
+      </a>
+    </div>
+  </section>
+  {% endif %}
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+  var radios = document.querySelectorAll('.outcome-radio');
+  var adjBox = document.getElementById('adjustmentFields');
+  var recInput = document.getElementById('receivedQtyInput');
+  var dedEl = document.getElementById('liveDeduction');
+  var netEl = document.getElementById('liveNet');
+  if (!radios.length || !adjBox) return;
+
+  var orderedQty = parseFloat('{{ po.ordered_qty }}') || 0;
+  var unitPrice = parseFloat('{{ po.agreed_unit_price }}') || 0;
+  var grossAmount = parseFloat('{{ po.gross_amount }}') || 0;
+
+  function fmtIdr(val) {
+    return 'Rp ' + Math.round(val || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  }
+
+  function toggleAdj() {
+    var selected = document.querySelector('.outcome-radio:checked');
+    var isAdj = selected && selected.value === 'COMPLETED_ADJUSTED';
+    adjBox.classList.toggle('hidden', !isAdj);
+    if (recInput) recInput.required = isAdj;
+  }
+
+  function recalcAdj() {
+    var rec = parseFloat((recInput || {}).value);
+    if (isNaN(rec) || rec >= orderedQty || rec <= 0) {
+      dedEl.textContent = '-Rp 0';
+      netEl.textContent = fmtIdr(grossAmount);
+      return;
+    }
+    var deduction = Math.max(0, (orderedQty - rec) * unitPrice);
+    var net = Math.max(0, grossAmount - deduction);
+    dedEl.textContent = '-' + fmtIdr(deduction);
+    netEl.textContent = fmtIdr(net);
+  }
+
+  radios.forEach(function (r) { r.addEventListener('change', toggleAdj); });
+  if (recInput) recInput.addEventListener('input', recalcAdj);
+  toggleAdj();
+})();
+</script>
+{% endblock %}

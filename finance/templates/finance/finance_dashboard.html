@@ -1,0 +1,232 @@
+{% extends "base.html" %}
+
+{% block header_actions %}
+<a href="{% url 'finance:invoice_create' %}"
+  class="inline-flex items-center h-9 px-4 rounded border border-line-input bg-surface hover:bg-subtle text-ink text-[13px] font-medium transition-colors">
+  Log Emergency Purchase
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="space-y-12">
+
+  <!-- OPEN TYPOGRAPHIC SUMMARY (ZERO BORDERED CARDS) -->
+  <section class="grid grid-cols-2 sm:grid-cols-4 gap-8 pb-8 border-b border-line">
+    <div>
+      <div class="text-[12px] text-ink-muted">Unpaid VA Invoices</div>
+      <div class="mt-1 tabular text-[22px] font-semibold leading-none {% if summary.unpaid_va_sum > 0 %}text-warn{% else %}text-ink{% endif %}">
+        {{ summary.unpaid_va_sum|idr }}
+      </div>
+      <div class="text-[12px] text-ink-muted mt-1.5">{{ per_delivery_unpaid|length }} per-delivery POs</div>
+    </div>
+
+    <div>
+      <div class="text-[12px] text-ink-muted">Monthly Contract Recap</div>
+      <div class="mt-1 tabular text-[22px] font-semibold text-ink leading-none">
+        {{ summary.in_recap_sum|idr }}
+      </div>
+      <div class="text-[12px] text-ink-muted mt-1.5">{{ recap_groups|length }} active supplier batches</div>
+    </div>
+
+    <div>
+      <div class="text-[12px] text-ink-muted">Surat Jalan Deductions</div>
+      <div class="mt-1 tabular text-[22px] font-semibold text-brand leading-none">
+        {{ summary.total_deduction|idr }}
+      </div>
+      <div class="text-[12px] text-ink-muted mt-1.5">saved from short-weight QC</div>
+    </div>
+
+    <div>
+      <div class="text-[12px] text-ink-muted">Total Net Spend</div>
+      <div class="mt-1 tabular text-[22px] font-semibold text-ink leading-none">
+        {{ summary.total_net|idr }}
+      </div>
+      <div class="text-[12px] text-ink-muted mt-1.5">incl. {{ summary.emergency_sum|idr }} emergency</div>
+    </div>
+  </section>
+
+  <!-- 1. PER-DELIVERY VIRTUAL ACCOUNT INVOICES -->
+  <section>
+    <div class="mb-4">
+      <h2 class="text-[16px] font-semibold text-ink">Per-Delivery Virtual Account Invoices</h2>
+      <p class="text-[13px] text-ink-muted mt-0.5">Generated automatically upon Surat Jalan completion for Regular suppliers.</p>
+    </div>
+
+    {% if per_delivery_unpaid %}
+    <div class="overflow-x-auto">
+      <table class="w-full border-collapse text-[13.5px]">
+        <thead>
+          <tr class="border-b border-line text-[12px] text-ink-muted">
+            <th class="py-2.5 pr-4 text-left font-medium">Description &amp; PO</th>
+            <th class="py-2.5 px-3 text-left font-medium">Virtual Account</th>
+            <th class="py-2.5 px-3 text-right font-medium">Gross</th>
+            <th class="py-2.5 px-3 text-right font-medium">Deduction</th>
+            <th class="py-2.5 px-3 text-right font-medium">Net Due</th>
+            <th class="py-2.5 pl-4 text-left font-medium">Action</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-line">
+          {% for inv in per_delivery_unpaid %}
+          <tr>
+            <td class="py-3.5 pr-4 text-left align-top">
+              <div class="font-medium text-ink">{{ inv.description }}</div>
+              <div class="text-[12px] text-ink-muted mt-0.5">
+                {% if inv.supplier %}{{ inv.supplier.supplier_name }}{% endif %}
+                {% if inv.purchase_order %}
+                · <a href="/procurement/po/{{ inv.purchase_order.id }}/" class="text-ink-secondary hover:text-brand hover:underline">{{ inv.purchase_order.po_number }}</a>
+                {% endif %}
+              </div>
+            </td>
+            <td class="py-3.5 px-3 text-left align-top tabular text-[13px] text-ink">
+              {{ inv.va_number }}
+            </td>
+            <td class="py-3.5 px-3 text-right align-top tabular text-ink-secondary">{{ inv.gross_amount|idr }}</td>
+            <td class="py-3.5 px-3 text-right align-top tabular {% if inv.deduction_amount > 0 %}text-danger{% else %}text-ink-muted{% endif %}">
+              {% if inv.deduction_amount > 0 %}-{{ inv.deduction_amount|idr }}{% else %}Rp 0{% endif %}
+            </td>
+            <td class="py-3.5 px-3 text-right align-top tabular font-semibold text-ink">{{ inv.net_amount|idr }}</td>
+            <td class="py-3.5 pl-4 text-left align-top">
+              <form method="post" action="{% url 'finance:invoice_pay' %}">
+                {% csrf_token %}
+                <input type="hidden" name="invoice_id" value="{{ inv.id }}">
+                <button type="submit" class="text-[13px] font-semibold text-brand hover:underline cursor-pointer">
+                  Pay VA →
+                </button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="text-[13.5px] text-ink-muted">No unpaid per-delivery VA invoices.</p>
+    {% endif %}
+  </section>
+
+  <!-- 2. MONTHLY CONTRACT RECAPS (GROUP BY SUPPLIER, BILLING_PERIOD) -->
+  <section class="pt-10 border-t border-line">
+    <div class="mb-5">
+      <h2 class="text-[16px] font-semibold text-ink">Monthly Contract Recaps</h2>
+      <p class="text-[13px] text-ink-muted mt-0.5">Consolidated by supplier and billing month. One Virtual Account payment settles the full batch and dispatches the recap via WhatsApp.</p>
+    </div>
+
+    {% if recap_groups %}
+    <div class="space-y-10">
+      {% for grp in recap_groups %}
+      <div>
+        <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 pb-3 border-b border-line">
+          <div>
+            <h3 class="text-[15px] font-semibold text-ink">
+              {{ grp.supplier__supplier_name }}
+              <span class="font-normal text-[13px] text-ink-muted ml-2">{{ grp.billing_period }} · {{ grp.po_count }} deliveries</span>
+            </h3>
+            <p class="text-[12.5px] text-ink-muted mt-0.5">
+              Settlement VA <span class="tabular text-ink">{{ grp.preview_va }}</span>
+              · WhatsApp <span class="tabular">{{ grp.supplier__whatsapp_number }}</span>
+            </p>
+          </div>
+
+          <form method="post" action="{% url 'finance:invoice_pay' %}" class="shrink-0">
+            {% csrf_token %}
+            <input type="hidden" name="supplier_id" value="{{ grp.supplier_id }}">
+            <input type="hidden" name="billing_period" value="{{ grp.billing_period }}">
+            <button type="submit"
+              class="h-8 px-3.5 rounded bg-brand hover:bg-brand-hover text-white text-[12.5px] font-medium transition-colors cursor-pointer">
+              Settle Recap ({{ grp.total_net|idr }}) &amp; Send WA
+            </button>
+          </form>
+        </div>
+
+        <table class="w-full border-collapse text-[13px]">
+          <thead>
+            <tr class="border-b border-line text-[12px] text-ink-muted">
+              <th class="py-2 pr-4 text-left font-medium">Date</th>
+              <th class="py-2 px-3 text-left font-medium">PO &amp; Item</th>
+              <th class="py-2 px-3 text-right font-medium">Gross</th>
+              <th class="py-2 px-3 text-right font-medium">Deduction</th>
+              <th class="py-2 pl-3 text-right font-medium">Net</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-line/60">
+            {% for item in grp.items %}
+            <tr>
+              <td class="py-2.5 pr-4 text-left tabular text-ink-muted">{{ item.created_at|date:"d M Y" }}</td>
+              <td class="py-2.5 px-3 text-left text-ink">
+                {% if item.purchase_order %}
+                <a href="/procurement/po/{{ item.purchase_order.id }}/" class="text-ink-secondary hover:text-brand hover:underline mr-1.5">{{ item.purchase_order.po_number }}</a>
+                {% endif %}
+                {{ item.description }}
+              </td>
+              <td class="py-2.5 px-3 text-right tabular text-ink-secondary">{{ item.gross_amount|idr }}</td>
+              <td class="py-2.5 px-3 text-right tabular {% if item.deduction_amount > 0 %}text-danger{% else %}text-ink-muted{% endif %}">
+                {% if item.deduction_amount > 0 %}-{{ item.deduction_amount|idr }}{% else %}Rp 0{% endif %}
+              </td>
+              <td class="py-2.5 pl-3 text-right tabular font-medium text-ink">{{ item.net_amount|idr }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="text-[13.5px] text-ink-muted">No open monthly contract recaps.</p>
+    {% endif %}
+  </section>
+
+  <!-- 3. SETTLED & EMERGENCY PAYMENT LEDGER -->
+  <section class="pt-10 border-t border-line">
+    <h2 class="text-[16px] font-semibold text-ink mb-4">Settled &amp; Emergency Ledger</h2>
+
+    {% if paid_history %}
+    <div class="overflow-x-auto">
+      <table class="w-full border-collapse text-[13.5px]">
+        <thead>
+          <tr class="border-b border-line text-[12px] text-ink-muted">
+            <th class="py-2.5 pr-4 text-left font-medium">Paid At</th>
+            <th class="py-2.5 px-3 text-left font-medium">Type</th>
+            <th class="py-2.5 px-3 text-left font-medium">Description</th>
+            <th class="py-2.5 px-3 text-left font-medium">Settlement Reference</th>
+            <th class="py-2.5 pl-3 text-right font-medium">Net Paid</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-line">
+          {% for inv in paid_history %}
+          <tr>
+            <td class="py-3 pr-4 text-left tabular text-[12.5px] text-ink-muted">
+              {{ inv.paid_at|default:inv.created_at|date:"d M Y H:i" }}
+            </td>
+            <td class="py-3 px-3 text-left text-[13px]
+              {% if inv.invoice_type == 'EMERGENCY' %}text-danger font-medium
+              {% elif inv.invoice_type == 'MONTHLY_CONTRACT' %}text-brand font-medium
+              {% else %}text-ink-secondary{% endif %}">
+              {% if inv.invoice_type == 'EMERGENCY' %}Emergency{% elif inv.invoice_type == 'MONTHLY_CONTRACT' %}Contract {{ inv.billing_period }}{% else %}Per-Delivery{% endif %}
+            </td>
+            <td class="py-3 px-3 text-left">
+              <div class="text-ink">{{ inv.description }}</div>
+              {% if inv.supplier %}
+              <div class="text-[12px] text-ink-muted">{{ inv.supplier.supplier_name }}</div>
+              {% endif %}
+              {% if inv.receipt_photo %}
+              <a href="{{ inv.receipt_photo.url }}" target="_blank" class="text-[12px] font-medium text-brand hover:underline">Receipt photo ↗</a>
+              {% endif %}
+            </td>
+            <td class="py-3 px-3 text-left tabular text-[12.5px] text-ink-secondary">
+              {{ inv.va_number|default:"Direct Cash" }}
+            </td>
+            <td class="py-3 pl-3 text-right tabular font-medium text-ink">
+              {{ inv.net_amount|idr }}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="text-[13.5px] text-ink-muted">No settled payments recorded yet.</p>
+    {% endif %}
+  </section>
+
+</div>
+{% endblock %}
