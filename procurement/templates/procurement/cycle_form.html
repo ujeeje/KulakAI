@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+
+{% block breadcrumb %}
+<div class="mb-2 text-[12.5px] text-ink-muted">
+  <a href="{% url 'procurement:procurement_view' %}" class="hover:text-ink">Procurement</a>
+  <span class="mx-1.5">/</span>
+  <span>Stage 01 · Menu &amp; Stock</span>
+</div>
+{% endblock %}
+
+{% block content %}
+<form method="post" action="{% url 'procurement:cycle_create' %}" class="space-y-10">
+  {% csrf_token %}
+
+  <section class="space-y-5 w-full">
+    <div class="grid sm:grid-cols-12 gap-4">
+      <div class="sm:col-span-6">
+        <label class="block text-[13px] font-medium text-ink mb-1.5">Menu package</label>
+        <select id="menuSelect" name="menu_id" required
+          class="w-full h-10 px-3 rounded border border-line-input bg-surface text-[14px] text-ink">
+          {% for m in menus %}
+          <option value="{{ m.id }}" {% if m.id == default_menu.id %}selected{% endif %}>{{ m.menu_name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="sm:col-span-3">
+        <label class="block text-[13px] font-medium text-ink mb-1.5">Portions</label>
+        <input id="portionsInput" type="number" name="portions" min="1" value="{{ kitchen.daily_portion_capacity }}" required
+          class="w-full h-10 px-3 rounded border border-line-input bg-surface tabular text-[14px] text-ink text-right">
+      </div>
+
+      <div class="sm:col-span-3">
+        <label class="block text-[13px] font-medium text-ink mb-1.5">Delivery date</label>
+        <input type="date" name="target_date" value="{{ default_date }}" required
+          class="w-full h-10 px-3 rounded border border-line-input bg-surface tabular text-[14px] text-ink">
+      </div>
+    </div>
+
+    <div class="pt-2 space-y-2">
+      <div class="text-[13px] font-medium text-ink">Supplier sourcing mode</div>
+      <label class="flex items-baseline gap-3 cursor-pointer">
+        <input type="radio" name="sourcing_mode" value="NETWORK" checked class="accent-[#0B4F3A]">
+        <span>
+          <strong class="font-medium text-ink">Verified Network</strong>
+          <span class="text-[13px] text-ink-secondary ml-1.5">— Query parallel daily stock &amp; prices across verified suppliers</span>
+        </span>
+      </label>
+      <label class="flex items-baseline gap-3 cursor-pointer">
+        <input type="radio" name="sourcing_mode" value="CONTRACT" class="accent-[#0B4F3A]">
+        <span>
+          <strong class="font-medium text-ink">Monthly Contract</strong>
+          <span class="text-[13px] text-ink-secondary ml-1.5">— Prioritize Contract suppliers with pre-agreed prices (auto-fallbacks to Network if uncovered)</span>
+        </span>
+      </label>
+    </div>
+  </section>
+
+  <!-- NET REQUIREMENT TABLE (LEFT TEXT, RIGHT TABULAR NUMBERS) -->
+  <section class="pt-8 border-t border-line">
+    <div class="flex flex-wrap items-baseline justify-between gap-2 mb-4">
+      <div>
+        <h2 class="text-[15px] font-semibold text-ink">Warehouse Stock &amp; Net Buying Volume</h2>
+        <p class="text-[12.5px] text-ink-muted mt-0.5">Net required = max(0, Portions × Recipe Qty − Current Stock)</p>
+      </div>
+      <div class="text-[13px] text-ink">
+        Max budget ceiling: <strong id="totalMaxBudget" class="tabular text-ink">Rp 0</strong>
+      </div>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="w-full border-collapse text-[13.5px]">
+        <thead>
+          <tr class="border-b border-line text-[12px] text-ink-muted">
+            <th class="py-2.5 pr-4 text-left font-medium">Ingredient</th>
+            <th class="py-2.5 px-3 text-right font-medium">Per Portion</th>
+            <th class="py-2.5 px-3 text-right font-medium">Gross Needed</th>
+            <th class="py-2.5 px-3 text-right font-medium w-44">Stock on Hand</th>
+            <th class="py-2.5 px-3 text-right font-medium">Net to Buy</th>
+            <th class="py-2.5 pl-3 text-right font-medium">Price Cap</th>
+          </tr>
+        </thead>
+        <tbody id="stockPreviewBody" class="divide-y divide-line"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="pt-4 border-t border-line flex flex-wrap items-center gap-6">
+    <button type="submit"
+      class="h-10 px-5 rounded bg-brand hover:bg-brand-hover text-white text-[13.5px] font-medium transition-colors cursor-pointer">
+      Send WhatsApp Inquiries →
+    </button>
+    <a href="{% url 'procurement:procurement_view' %}" class="text-[13.5px] text-ink-muted hover:text-ink">
+      Cancel
+    </a>
+    <span class="text-[12px] text-ink-muted sm:ml-auto">
+      Sender WA: <span class="tabular text-ink">{{ kitchen.official_whatsapp_number }}</span>
+    </span>
+  </div>
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+  var menusData = {{ menus_json|safe }};
+  var menuSelect = document.getElementById('menuSelect');
+  var portionsInput = document.getElementById('portionsInput');
+  var tbody = document.getElementById('stockPreviewBody');
+  var totalBudgetEl = document.getElementById('totalMaxBudget');
+  var savedStocks = {};
+
+  function fmtNum(val) {
+    var rounded = Math.round(val * 1000) / 1000;
+    return rounded.toString().replace('.', ',');
+  }
+
+  function fmtIdr(val) {
+    return 'Rp ' + Math.round(val || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  }
+
+  function renderRows() {
+    var menuId = menuSelect.value;
+    var items = menusData[menuId] || [];
+    var portions = Math.max(1, parseInt(portionsInput.value || '1', 10));
+    tbody.innerHTML = '';
+
+    items.forEach(function (item) {
+      var stockVal = savedStocks[item.id] !== undefined ? savedStocks[item.id] : 0;
+      var gross = portions * item.quantity;
+      var net = Math.max(0, gross - stockVal);
+
+      var tr = document.createElement('tr');
+      tr.innerHTML =
+        '<td class="py-3 pr-4 text-left font-medium text-ink">' + item.item_name + '</td>' +
+        '<td class="py-3 px-3 text-right tabular text-ink-secondary">' + fmtNum(item.quantity) + ' ' + item.unit + '</td>' +
+        '<td class="py-3 px-3 text-right tabular text-ink-secondary gross-cell">' + fmtNum(gross) + ' ' + item.unit + '</td>' +
+        '<td class="py-2 px-3 text-right">' +
+          '<div class="inline-flex items-center justify-end gap-1.5">' +
+            '<input type="number" step="0.001" min="0" name="stock_' + item.id + '" value="' + stockVal + '" ' +
+              'class="stock-inp w-24 h-8 px-2 rounded border border-line-input bg-surface tabular text-[13px] text-ink text-right">' +
+            '<span class="text-[12px] text-ink-muted w-8 text-left">' + item.unit + '</span>' +
+          '</div>' +
+        '</td>' +
+        '<td class="py-3 px-3 text-right tabular font-semibold text-ink net-cell">' + fmtNum(net) + ' ' + item.unit + '</td>' +
+        '<td class="py-3 pl-3 text-right tabular text-ink-secondary">' + fmtIdr(item.max_unit_price) + '/' + item.unit + '</td>';
+
+      tbody.appendChild(tr);
+    });
+
+    tbody.querySelectorAll('.stock-inp').forEach(function (inp) {
+      inp.addEventListener('input', updateTotals);
+    });
+    updateTotals();
+  }
+
+  function updateTotals() {
+    var menuId = menuSelect.value;
+    var items = menusData[menuId] || [];
+    var portions = Math.max(1, parseInt(portionsInput.value || '1', 10));
+    var totalBudget = 0;
+
+    var rows = tbody.querySelectorAll('tr');
+    items.forEach(function (item, idx) {
+      var tr = rows[idx];
+      if (!tr) return;
+      var inp = tr.querySelector('.stock-inp');
+      var stock = Math.max(0, parseFloat((inp || {}).value) || 0);
+      savedStocks[item.id] = stock;
+      var gross = portions * item.quantity;
+      var net = Math.max(0, gross - stock);
+      totalBudget += net * item.max_unit_price;
+
+      tr.querySelector('.gross-cell').textContent = fmtNum(gross) + ' ' + item.unit;
+      tr.querySelector('.net-cell').textContent = fmtNum(net) + ' ' + item.unit;
+    });
+
+    if (totalBudgetEl) totalBudgetEl.textContent = fmtIdr(totalBudget);
+  }
+
+  menuSelect.addEventListener('change', renderRows);
+  portionsInput.addEventListener('input', updateTotals);
+  renderRows();
+})();
+</script>
+{% endblock %}

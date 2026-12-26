@@ -1,0 +1,459 @@
+{% extends "base.html" %}
+
+{% block breadcrumb %}
+<div class="mb-2 text-[12.5px] text-ink-muted">
+  <a href="{% url 'procurement:procurement_view' %}" class="hover:text-ink">Procurement</a>
+  <span class="mx-1.5">/</span>
+  <span>Cycle · Stage {{ cycle.current_stage }} of 5</span>
+</div>
+{% endblock %}
+
+{% block content %}
+<!-- STRICT CHRONOLOGICAL TOP-TO-BOTTOM VERTICAL SPINE (01 -> 02 -> 03 -> 04 -> 05) -->
+<div class="border-l border-line pl-6 md:pl-8 space-y-14">
+
+  {% if cycle.status == 'CANCELLED' %}
+  <div class="pb-6 border-b border-line">
+    <p class="text-[14px] font-semibold text-danger">Cycle Cancelled</p>
+    <p class="text-[13px] text-ink-secondary mt-0.5">Cancelled by manager prior to Purchase Order dispatch.</p>
+  </div>
+  {% endif %}
+
+  <!-- ========================================================= -->
+  <!-- STAGE 01: MENU & NET REQUIREMENTS                         -->
+  <!-- ========================================================= -->
+  <section class="relative">
+    <span class="absolute -left-[29px] md:-left-[37px] top-1.5 w-2.5 h-2.5 rounded-full bg-brand"></span>
+    <div class="text-[11.5px] uppercase tracking-[0.08em] text-ink-muted">Stage 01 · Completed</div>
+    <h2 class="text-[17px] font-semibold text-ink mt-0.5">Menu &amp; Net Requirements</h2>
+
+    <table class="w-full border-collapse text-[13.5px] mt-3">
+      <thead>
+        <tr class="border-b border-line text-[12px] text-ink-muted">
+          <th class="py-2 pr-4 text-left font-medium">Ingredient</th>
+          <th class="py-2 px-3 text-right font-medium">Gross</th>
+          <th class="py-2 px-3 text-right font-medium">Stock Deducted</th>
+          <th class="py-2 px-3 text-right font-medium">Net Required</th>
+          <th class="py-2 pl-3 text-right font-medium">Budget Cap</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-line/60">
+        {% for grp in component_groups %}
+        <tr>
+          <td class="py-2.5 pr-4 text-left font-medium text-ink">{{ grp.component.item_name }}</td>
+          <td class="py-2.5 px-3 text-right tabular text-ink-muted">{{ grp.gross_qty|qty }} {{ grp.component.unit }}</td>
+          <td class="py-2.5 px-3 text-right tabular text-ink-muted">{{ grp.stock_qty|qty }} {{ grp.component.unit }}</td>
+          <td class="py-2.5 px-3 text-right tabular font-medium text-ink">{{ grp.net_qty|qty }} {{ grp.component.unit }}</td>
+          <td class="py-2.5 pl-3 text-right tabular text-ink-secondary">{{ grp.component.max_unit_price|idr }}/{{ grp.component.unit }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- STAGE 02: WHATSAPP SOURCING & SPLIT-PO ALLOCATION         -->
+  <!-- ========================================================= -->
+  <section class="relative">
+    <span class="absolute -left-[29px] md:-left-[37px] top-1.5 w-2.5 h-2.5 rounded-full
+      {% if cycle.current_stage > 2 or cycle.status == 'COMPLETED' %}bg-brand
+      {% elif cycle.current_stage == 2 %}bg-warn
+      {% else %}bg-line{% endif %}"></span>
+
+    <div class="flex flex-wrap items-baseline justify-between gap-4">
+      <div>
+        <div class="text-[11.5px] uppercase tracking-[0.08em] {% if cycle.current_stage == 2 %}text-warn{% else %}text-ink-muted{% endif %}">
+          Stage 02 · {% if cycle.current_stage > 2 %}Completed{% elif cycle.status == 'CANCELLED' %}Stopped{% else %}Active{% endif %}
+        </div>
+        <h2 class="text-[17px] font-semibold text-ink mt-0.5">WhatsApp Sourcing &amp; Offers</h2>
+      </div>
+
+      {% if cycle.status == 'SOURCING' or cycle.status == 'NEEDS_DECISION' or cycle.status == 'PENDING_PO_APPROVAL' %}
+      <div class="flex flex-wrap items-center gap-4 text-[13px]">
+        {% if waiting_count > 0 %}
+        <form method="post" action="{% url 'procurement:offer_action' cycle.id %}" class="inline">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="simulate_all">
+          <input type="hidden" name="demo_split" value="1">
+          <button type="submit" class="h-8 px-3.5 rounded bg-brand hover:bg-brand-hover text-white font-medium cursor-pointer">
+            Simulate WA Replies ({{ waiting_count }} · Split-PO)
+          </button>
+        </form>
+        <form method="post" action="{% url 'procurement:offer_action' cycle.id %}" class="inline">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="simulate_all">
+          <input type="hidden" name="demo_split" value="0">
+          <button type="submit" class="text-ink-secondary hover:text-ink font-medium cursor-pointer">
+            Simulate full stock
+          </button>
+        </form>
+        {% endif %}
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="mt-5 space-y-8">
+      {% for grp in component_groups %}
+      {% if grp.net_qty > 0 %}
+      <div>
+        <div class="flex items-baseline justify-between mb-2">
+          <h3 class="text-[14.5px] font-semibold text-ink">
+            {{ grp.component.item_name }}
+            {% if grp.is_split %}
+            <span class="text-[12px] font-normal text-brand ml-2">Split-PO across multiple suppliers</span>
+            {% endif %}
+            {% if grp.shortfall_qty > 0 and cycle.status != 'SOURCING' %}
+            <span class="text-[12px] font-normal text-warn ml-2">Short {{ grp.shortfall_qty|qty }} {{ grp.component.unit }}</span>
+            {% endif %}
+          </h3>
+          <span class="tabular text-[12.5px] text-ink-muted">
+            Target {{ grp.net_qty|qty }} {{ grp.component.unit }} · Cap {{ grp.component.max_unit_price|idr }}
+          </span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full border-collapse text-[13px]">
+            <thead>
+              <tr class="border-b border-line text-[11.5px] text-ink-muted">
+                <th class="py-2 pr-4 text-left font-medium">Supplier</th>
+                <th class="py-2 px-3 text-left font-medium">Status</th>
+                <th class="py-2 px-3 text-right font-medium">Score</th>
+                <th class="py-2 px-3 text-right font-medium">Available</th>
+                <th class="py-2 px-3 text-right font-medium">Allocated</th>
+                <th class="py-2 px-3 text-right font-medium">Landed / {{ grp.component.unit }}</th>
+                <th class="py-2 pl-4 text-left font-medium">WA Thread</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-line/60">
+              {% for off in grp.offers %}
+              <tr class="{% if off.status == 'TIMED_OUT' %}opacity-55{% endif %}">
+                <td class="py-3 pr-4 text-left align-top">
+                  <div class="font-medium text-ink">
+                    {{ off.supplier.supplier_name }}
+                    {% if off.supplier.status == 'CONTRACT' %}
+                    <span class="text-[11.5px] font-normal text-brand ml-1">(Contract)</span>
+                    {% endif %}
+                  </div>
+                  <div class="tabular text-[11.5px] text-ink-muted">{{ off.supplier.whatsapp_number }}</div>
+                </td>
+
+                <td class="py-3 px-3 text-left align-top
+                  {% if off.status == 'SELECTED' %}text-brand font-semibold
+                  {% elif off.status == 'TIMED_OUT' %}text-danger
+                  {% elif off.status == 'WAITING_REPLY' %}text-warn
+                  {% else %}text-ink-secondary{% endif %}">
+                  {% if off.status == 'SELECTED' %}Selected{% elif off.status == 'WAITING_REPLY' %}Waiting{% elif off.status == 'TIMED_OUT' %}Timed out{% else %}Replied{% endif %}
+                  {% if off.is_negotiated %}<span class="text-[11px] text-warn block">Negotiated</span>{% endif %}
+                </td>
+
+                <td class="py-3 px-3 text-right align-top tabular text-ink-secondary">{{ off.supplier.reputation_score }}</td>
+
+                <td class="py-3 px-3 text-right align-top tabular text-ink-secondary">
+                  {% if off.available_qty is not None %}{{ off.available_qty|qty }}{% else %}—{% endif %}
+                </td>
+
+                <td class="py-3 px-3 text-right align-top tabular {% if off.allocated_qty > 0 %}font-semibold text-ink{% else %}text-ink-muted{% endif %}">
+                  {% if off.allocated_qty > 0 %}{{ off.allocated_qty|qty }} {{ grp.component.unit }}{% else %}0{% endif %}
+                </td>
+
+                <td class="py-3 px-3 text-right align-top tabular">
+                  {% if off.effective_unit_price %}
+                  <span class="{% if off.effective_unit_price > grp.component.max_unit_price %}text-danger font-semibold{% else %}text-ink font-medium{% endif %}">
+                    {{ off.effective_unit_price|idr }}
+                  </span>
+                  {% else %}
+                  <span class="text-ink-muted">—</span>
+                  {% endif %}
+                </td>
+
+                <td class="py-3 pl-4 text-left align-top">
+                  <details>
+                    <summary class="list-none text-[12.5px] font-medium text-ink-secondary hover:text-ink underline cursor-pointer">
+                      Messages ({{ off.message_log|length }})
+                    </summary>
+
+                    <div class="mt-3 pb-2 space-y-3 max-w-md text-[12.5px]">
+                      {% for msg in off.message_log %}
+                      <div class="border-l-2 {% if msg.sender == 'AGENT' %}border-brand{% else %}border-line-input{% endif %} pl-3">
+                        <div class="text-[11px] text-ink-muted ">
+                          {% if msg.sender == 'AGENT' %}Kitchen WA{% else %}{{ off.supplier.contact_name }}{% endif %} · {{ msg.timestamp }}
+                        </div>
+                        <div class="text-ink mt-0.5 leading-relaxed">{{ msg.text }}</div>
+                      </div>
+                      {% endfor %}
+
+                      {% if cycle.status == 'SOURCING' or cycle.status == 'NEEDS_DECISION' or cycle.status == 'PENDING_PO_APPROVAL' %}
+                        {% if off.status == 'WAITING_REPLY' %}
+                        <form method="post" action="{% url 'procurement:offer_action' cycle.id %}" class="pt-2 space-y-2">
+                          {% csrf_token %}
+                          <input type="hidden" name="action" value="reply_single">
+                          <input type="hidden" name="offer_id" value="{{ off.id }}">
+                          <div class="grid grid-cols-3 gap-1.5">
+                            <input type="number" step="0.001" min="0.001" name="available_qty" value="{{ off.requested_qty }}" placeholder="Qty"
+                              class="h-8 px-2 rounded border border-line-input text-[12px] text-right">
+                            <input type="number" step="100" min="1" name="unit_price" value="{{ grp.component.max_unit_price|floatformat:0 }}" placeholder="Price"
+                              class="h-8 px-2 rounded border border-line-input text-[12px] text-right">
+                            <input type="number" step="1000" min="0" name="shipping_fee" value="0" placeholder="Ship"
+                              class="h-8 px-2 rounded border border-line-input text-[12px] text-right">
+                          </div>
+                          <div class="flex items-center gap-4">
+                            <button type="submit" class="text-[12px] font-semibold text-brand hover:underline cursor-pointer">Save reply</button>
+                          </div>
+                        </form>
+                        <form method="post" action="{% url 'procurement:offer_action' cycle.id %}">
+                          {% csrf_token %}
+                          <input type="hidden" name="action" value="timeout">
+                          <input type="hidden" name="offer_id" value="{{ off.id }}">
+                          <button type="submit" class="text-[12px] text-danger hover:underline cursor-pointer">
+                            Mark timeout &amp; reroute WA
+                          </button>
+                        </form>
+                        {% elif off.status == 'REPLIED' or off.status == 'SELECTED' %}
+                        <form method="post" action="{% url 'procurement:offer_action' cycle.id %}" class="pt-2 flex items-center gap-2">
+                          {% csrf_token %}
+                          <input type="hidden" name="action" value="negotiate">
+                          <input type="hidden" name="offer_id" value="{{ off.id }}">
+                          <input type="number" step="100" min="1" name="target_price" placeholder="Target Rp" required
+                            class="w-32 h-8 px-2 rounded border border-line-input text-[12px] text-right">
+                          <button type="submit" class="text-[12px] font-semibold text-warn hover:underline cursor-pointer">
+                            Send counter-offer
+                          </button>
+                        </form>
+                        {% endif %}
+                      {% endif %}
+                    </div>
+                  </details>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      {% endif %}
+      {% endfor %}
+    </div>
+
+    {% if cycle.status == 'SOURCING' or cycle.status == 'NEEDS_DECISION' or cycle.status == 'PENDING_PO_APPROVAL' %}
+    <div class="mt-6 pt-4 border-t border-line flex flex-wrap items-center gap-6 text-[13px]">
+      {% if cycle.status == 'NEEDS_DECISION' and selected_offers %}
+      <form method="post" action="{% url 'procurement:offer_action' cycle.id %}">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="force_review">
+        <button type="submit" class="font-semibold text-brand hover:underline cursor-pointer">
+          Proceed to Stage 03 PO Approval →
+        </button>
+      </form>
+      {% endif %}
+
+      {% if other_menus %}
+      <form method="post" action="{% url 'procurement:offer_action' cycle.id %}" class="inline-flex items-center gap-2">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="change_menu">
+        <select name="new_menu_id" class="h-8 px-2 rounded border border-line-input bg-surface text-[12.5px] text-ink">
+          {% for m in other_menus %}
+          <option value="{{ m.id }}">{{ m.menu_name }}</option>
+          {% endfor %}
+        </select>
+        <button type="submit" class="text-ink-secondary hover:text-ink font-medium cursor-pointer">
+          Swap menu
+        </button>
+      </form>
+      {% endif %}
+
+      <form method="post" action="{% url 'procurement:offer_action' cycle.id %}" class="sm:ml-auto"
+        onsubmit="return confirm('Cancel this procurement cycle?');">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="cancel_cycle">
+        <button type="submit" class="text-ink-muted hover:text-danger cursor-pointer">
+          Cancel cycle
+        </button>
+      </form>
+    </div>
+    {% endif %}
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- STAGE 03: MANAGER PO APPROVAL                             -->
+  <!-- ========================================================= -->
+  <section class="relative">
+    <span class="absolute -left-[29px] md:-left-[37px] top-1.5 w-2.5 h-2.5 rounded-full
+      {% if cycle.current_stage > 3 or cycle.status == 'COMPLETED' %}bg-brand
+      {% elif cycle.status == 'PENDING_PO_APPROVAL' %}bg-warn
+      {% else %}bg-line{% endif %}"></span>
+
+    <div class="text-[11.5px] uppercase tracking-[0.08em] {% if cycle.status == 'PENDING_PO_APPROVAL' %}text-warn{% else %}text-ink-muted{% endif %}">
+      Stage 03 · {% if cycle.current_stage > 3 %}Approved{% elif cycle.status == 'PENDING_PO_APPROVAL' %}Awaiting Manager Sign-off{% else %}Pending Stage 02{% endif %}
+    </div>
+    <h2 class="text-[17px] font-semibold text-ink mt-0.5">Purchase Order Approval</h2>
+
+    {% if cycle.status == 'PENDING_PO_APPROVAL' and selected_offers %}
+      <p class="text-[13.5px] text-ink-secondary mt-1 mb-4">
+        Review recommended allocations below. Budget ceiling: <span class="tabular text-ink">{{ total_max_budget|idr }}</span>
+        {% if estimated_savings > 0 %}· Saving <span class="tabular font-medium text-brand">{{ estimated_savings|idr }}</span>{% endif %}.
+      </p>
+
+      <table class="w-full border-collapse text-[13.5px]">
+        <thead>
+          <tr class="border-b border-line text-[12px] text-ink-muted">
+            <th class="py-2 pr-4 text-left font-medium">Ingredient</th>
+            <th class="py-2 px-3 text-left font-medium">Supplier</th>
+            <th class="py-2 px-3 text-left font-medium">Term</th>
+            <th class="py-2 px-3 text-right font-medium">Quota</th>
+            <th class="py-2 px-3 text-right font-medium">Unit Price</th>
+            <th class="py-2 px-3 text-right font-medium">Shipping</th>
+            <th class="py-2 pl-3 text-right font-medium">Subtotal</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-line">
+          {% for off in selected_offers %}
+          <tr>
+            <td class="py-2.5 pr-4 text-left font-medium text-ink">{{ off.recipe_component.item_name }}</td>
+            <td class="py-2.5 px-3 text-left text-ink">{{ off.supplier.supplier_name }}</td>
+            <td class="py-2.5 px-3 text-left text-ink-secondary">{{ off.supplier.status|title }}</td>
+            <td class="py-2.5 px-3 text-right tabular text-ink">{{ off.allocated_qty|qty }} {{ off.recipe_component.unit }}</td>
+            <td class="py-2.5 px-3 text-right tabular text-ink-secondary">{{ off.unit_price|idr }}</td>
+            <td class="py-2.5 px-3 text-right tabular text-ink-secondary">{{ off.shipping_fee|idr }}</td>
+            <td class="py-2.5 pl-3 text-right tabular font-medium text-ink">{{ off.allocated_subtotal|idr }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr class="border-t border-line">
+            <td colspan="6" class="pt-3 text-right text-[13px] text-ink-secondary">Total across {{ selected_offers|length }} POs</td>
+            <td class="pt-3 pl-3 text-right tabular text-[15px] font-semibold text-ink">{{ total_recommended_gross|idr }}</td>
+          </tr>
+        </tfoot>
+      </table>
+
+      <div class="mt-6 flex flex-wrap items-center gap-6">
+        <form method="post" action="{% url 'procurement:po_approve' cycle.id %}">
+          {% csrf_token %}
+          <input type="hidden" name="decision" value="approve">
+          <button type="submit"
+            class="h-10 px-5 rounded bg-brand hover:bg-brand-hover text-white text-[13.5px] font-medium transition-colors cursor-pointer">
+            Approve &amp; Dispatch {{ selected_offers|length }} POs via WhatsApp
+          </button>
+        </form>
+
+        <form method="post" action="{% url 'procurement:po_approve' cycle.id %}">
+          {% csrf_token %}
+          <input type="hidden" name="decision" value="reject">
+          <button type="submit" class="text-[13.5px] text-ink-muted hover:text-ink cursor-pointer">
+            Hold for renegotiation
+          </button>
+        </form>
+      </div>
+
+    {% elif purchase_orders %}
+      <p class="text-[13.5px] text-ink-secondary mt-1">
+        Approved by manager · {{ purchase_orders|length }} official Purchase Orders dispatched to supplier WhatsApp threads.
+      </p>
+    {% else %}
+      <p class="text-[13.5px] text-ink-muted mt-1">
+        Unlocks automatically once WhatsApp offers cover net ingredient requirements.
+      </p>
+    {% endif %}
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- STAGE 04: PHYSICAL QC & SURAT JALAN                       -->
+  <!-- ========================================================= -->
+  <section class="relative">
+    <span class="absolute -left-[29px] md:-left-[37px] top-1.5 w-2.5 h-2.5 rounded-full
+      {% if cycle.status == 'COMPLETED' %}bg-brand
+      {% elif cycle.status == 'PO_ISSUED' %}bg-warn
+      {% else %}bg-line{% endif %}"></span>
+
+    <div class="text-[11.5px] uppercase tracking-[0.08em] {% if cycle.status == 'PO_ISSUED' %}text-warn{% else %}text-ink-muted{% endif %}">
+      Stage 04 · {% if cycle.status == 'COMPLETED' %}Completed{% elif cycle.status == 'PO_ISSUED' %}Active Receiving{% else %}Pending PO Dispatch{% endif %}
+    </div>
+    <h2 class="text-[17px] font-semibold text-ink mt-0.5">Delivery &amp; Physical QC (Surat Jalan)</h2>
+
+    {% if purchase_orders %}
+    <div class="overflow-x-auto mt-3">
+      <table class="w-full border-collapse text-[13.5px]">
+        <thead>
+          <tr class="border-b border-line text-[12px] text-ink-muted">
+            <th class="py-2 pr-4 text-left font-medium">PO Number</th>
+            <th class="py-2 px-3 text-left font-medium">Item &amp; Supplier</th>
+            <th class="py-2 px-3 text-left font-medium">Status</th>
+            <th class="py-2 px-3 text-right font-medium">Ordered</th>
+            <th class="py-2 px-3 text-right font-medium">Received</th>
+            <th class="py-2 px-3 text-right font-medium">Net Amount</th>
+            <th class="py-2 pl-4 text-left font-medium">Surat Jalan</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-line">
+          {% for po in purchase_orders %}
+          <tr>
+            <td class="py-3 pr-4 text-left tabular font-medium text-ink">
+              <a href="{% url 'procurement:po_detail' po.id %}" class="hover:text-brand hover:underline">{{ po.po_number }}</a>
+              {% if po.is_backup %}<span class="text-[11px] font-sans text-warn block">Backup PO</span>{% endif %}
+            </td>
+            <td class="py-3 px-3 text-left">
+              <div class="font-medium text-ink">{{ po.item_name }}</div>
+              <div class="text-[12px] text-ink-muted">{{ po.supplier.supplier_name }}</div>
+            </td>
+            <td class="py-3 px-3 text-left text-[13px]
+              {% if po.status == 'COMPLETED' %}text-brand font-medium
+              {% elif po.status == 'COMPLETED_ADJUSTED' %}text-warn font-medium
+              {% elif po.status == 'EMERGENCY_MANUAL' %}text-danger font-medium
+              {% elif po.status == 'PENDING_BACKUP_APPROVAL' %}text-warn font-medium
+              {% elif po.status == 'CANCELLED' %}text-ink-muted
+              {% else %}text-ink-secondary{% endif %}">
+              {% if po.status == 'ISSUED' %}Awaiting QC
+              {% elif po.status == 'COMPLETED' %}Matched
+              {% elif po.status == 'COMPLETED_ADJUSTED' %}Weight Adjusted
+              {% elif po.status == 'PENDING_BACKUP_APPROVAL' %}Approve Backup
+              {% elif po.status == 'EMERGENCY_MANUAL' %}Emergency Buy
+              {% else %}Cancelled{% endif %}
+            </td>
+            <td class="py-3 px-3 text-right tabular text-ink-secondary">{{ po.ordered_qty|qty }} {{ po.unit }}</td>
+            <td class="py-3 px-3 text-right tabular text-ink-secondary">
+              {% if po.received_qty is not None %}{{ po.received_qty|qty }} {{ po.unit }}{% else %}—{% endif %}
+            </td>
+            <td class="py-3 px-3 text-right tabular font-medium text-ink">{{ po.net_amount|idr }}</td>
+            <td class="py-3 pl-4 text-left">
+              <a href="{% url 'procurement:po_detail' po.id %}" class="text-[13px] font-semibold text-brand hover:underline">
+                {% if po.status == 'ISSUED' %}Record QC →{% elif po.status == 'PENDING_BACKUP_APPROVAL' %}Review backup →{% else %}Open →{% endif %}
+              </a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="text-[13.5px] text-ink-muted mt-1">
+      Physical inspection and Surat Jalan sign-off open once POs are dispatched.
+    </p>
+    {% endif %}
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- STAGE 05: FINANCE SETTLEMENT                              -->
+  <!-- ========================================================= -->
+  <section class="relative">
+    <span class="absolute -left-[29px] md:-left-[37px] top-1.5 w-2.5 h-2.5 rounded-full
+      {% if cycle.status == 'COMPLETED' %}bg-brand{% else %}bg-line{% endif %}"></span>
+
+    <div class="text-[11.5px] uppercase tracking-[0.08em] {% if cycle.status == 'COMPLETED' %}text-brand{% else %}text-ink-muted{% endif %}">
+      Stage 05 · {% if cycle.status == 'COMPLETED' %}Settled to Ledger{% else %}Pending Delivery Completion{% endif %}
+    </div>
+    <h2 class="text-[17px] font-semibold text-ink mt-0.5">Finance Settlement</h2>
+
+    {% if cycle.status == 'COMPLETED' %}
+    <p class="text-[13.5px] text-ink-secondary mt-1">
+      All active deliveries in this cycle have completed physical QC and posted their net invoices to Finance.
+      <a href="{% url 'finance:finance_view' %}" class="font-semibold text-brand hover:underline ml-1">Open Finance →</a>
+    </p>
+    {% else %}
+    <p class="text-[13.5px] text-ink-muted mt-1">
+      Each completed Surat Jalan automatically posts an invoice to Virtual Account billing or Monthly Contract Recap.
+    </p>
+    {% endif %}
+  </section>
+
+</div>
+{% endblock %}

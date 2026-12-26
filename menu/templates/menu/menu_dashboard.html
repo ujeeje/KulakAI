@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block header_actions %}
+<a href="{% url 'menu:menu_create' %}"
+  class="inline-flex items-center h-9 px-4 rounded bg-brand hover:bg-brand-hover text-white text-[13px] font-medium transition-colors">
+  New Menu
+</a>
+{% endblock %}
+
+{% block content %}
+<div>
+
+  <!-- MINIMAL UNDERLINE TABS (NO BOXED BUTTONS) -->
+  <div class="flex items-center justify-between border-b border-line pb-3 text-[13.5px]">
+    <div class="flex items-center gap-6">
+      <a href="?filter=active"
+        class="{% if show_filter == 'active' %}font-semibold text-ink{% else %}text-ink-muted hover:text-ink{% endif %}">
+        Active <span class="tabular text-[12px] ml-1">{{ counts.active }}</span>
+      </a>
+      <a href="?filter=archived"
+        class="{% if show_filter == 'archived' %}font-semibold text-ink{% else %}text-ink-muted hover:text-ink{% endif %}">
+        Archived <span class="tabular text-[12px] ml-1">{{ counts.archived }}</span>
+      </a>
+      <a href="?filter=all"
+        class="{% if show_filter == 'all' %}font-semibold text-ink{% else %}text-ink-muted hover:text-ink{% endif %}">
+        All <span class="tabular text-[12px] ml-1">{{ counts.all }}</span>
+      </a>
+    </div>
+    <div class="hidden sm:block text-[12.5px] text-ink-muted">
+      Reference capacity: <span class="tabular text-ink">{{ kitchen.daily_portion_capacity|qty }} portions</span>
+    </div>
+  </div>
+
+  {% if menus %}
+  <!-- SINGLE-COLUMN VERTICAL MENU STREAM (ZERO CARD OUTLINES) -->
+  <div class="divide-y divide-line">
+    {% for m in menus %}
+    <section class="py-8">
+      <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 mb-4">
+        <div>
+          <h2 class="text-[18px] font-semibold tracking-[-0.015em] text-ink">
+            {{ m.menu_name }}
+            {% if not m.is_active %}
+            <span class="text-[12px] font-normal text-ink-muted ml-2">(Archived)</span>
+            {% endif %}
+          </h2>
+          {% if m.description %}
+          <p class="text-[13.5px] text-ink-secondary mt-0.5">{{ m.description }}</p>
+          {% endif %}
+        </div>
+
+        <div class="flex items-center gap-4 text-[13px] shrink-0">
+          {% if m.is_active %}
+          <a href="/procurement/create/?menu_id={{ m.id }}" class="font-semibold text-brand hover:underline">
+            Run procurement →
+          </a>
+          {% endif %}
+          <a href="{% url 'menu:menu_update' m.id %}" class="text-ink-secondary hover:text-ink">
+            Edit
+          </a>
+          <form method="post" action="{% url 'menu:menu_delete' m.id %}" class="inline"
+            onsubmit="return confirm('Confirm status change or deletion for this menu?');">
+            {% csrf_token %}
+            {% if not m.is_active %}
+            <input type="hidden" name="action" value="activate">
+            <button type="submit" class="text-brand hover:underline cursor-pointer">Restore</button>
+            {% else %}
+            <button type="submit" class="text-ink-muted hover:text-danger cursor-pointer">Delete</button>
+            {% endif %}
+          </form>
+        </div>
+      </div>
+
+      <!-- BORDERLESS TABLE: LEFT TEXT, RIGHT TABULAR NUMBERS -->
+      <table class="w-full border-collapse text-[13.5px]">
+        <thead>
+          <tr class="border-b border-line text-[12px] text-ink-muted">
+            <th class="py-2 text-left font-medium">Ingredient</th>
+            <th class="py-2 text-right font-medium">Qty / Portion</th>
+            <th class="py-2 text-right font-medium">Max Unit Price</th>
+            <th class="py-2 text-right font-medium">Cap / Portion</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-line/60">
+          {% for comp in m.components.all %}
+          <tr>
+            <td class="py-2.5 text-left text-ink">{{ comp.item_name }}</td>
+            <td class="py-2.5 text-right tabular text-ink-secondary">{{ comp.quantity|qty }} {{ comp.unit }}</td>
+            <td class="py-2.5 text-right tabular text-ink-secondary">{{ comp.max_unit_price|idr }}/{{ comp.unit }}</td>
+            <td class="py-2.5 text-right tabular text-ink">{{ comp.max_cost_per_portion|idr }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr class="border-t border-line text-[12.5px]">
+            <td colspan="3" class="pt-2.5 text-right text-ink-muted">
+              Budget cap ({{ kitchen.daily_portion_capacity|qty }} portions: <span class="tabular text-ink">{{ m.daily_budget_estimate|idr }}</span>) · Per portion
+            </td>
+            <td class="pt-2.5 text-right tabular font-semibold text-ink">
+              {{ m.max_budget_per_portion|idr }}
+            </td>
+          </tr>
+        </tfoot>
+      </table>
+    </section>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="py-16">
+    <p class="text-[15px] font-medium text-ink">No menus found</p>
+    <p class="text-[13.5px] text-ink-secondary mt-1 mb-5 max-w-md">
+      Create a menu with per-portion ingredient quantities to start running automated procurement cycles.
+    </p>
+    <a href="{% url 'menu:menu_create' %}" class="text-[13.5px] font-semibold text-brand hover:underline">
+      Create first menu →
+    </a>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

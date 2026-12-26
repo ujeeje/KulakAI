@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block header_actions %}
+<a href="{% url 'profiles:profile_update' %}"
+  class="inline-flex items-center h-9 px-4 rounded border border-line-input bg-surface hover:bg-subtle text-ink text-[13px] font-medium transition-colors">
+  Edit Profile
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="space-y-12">
+
+  <!-- OPEN TYPOGRAPHIC METRICS (NO BORDERED CARDS) -->
+  <section class="grid grid-cols-2 sm:grid-cols-4 gap-8 pb-8 border-b border-line">
+    <div>
+      <div class="text-[12px] text-ink-muted">Default Capacity</div>
+      <div class="mt-1 tabular text-[24px] font-semibold text-ink leading-none">
+        {{ kitchen.daily_portion_capacity|qty }}
+      </div>
+      <div class="text-[12px] text-ink-muted mt-1">portions / day</div>
+    </div>
+    <div>
+      <div class="text-[12px] text-ink-muted">Active Menus</div>
+      <div class="mt-1 tabular text-[24px] font-semibold text-ink leading-none">
+        {{ stats.menu_count }}
+      </div>
+      <div class="text-[12px] text-ink-muted mt-1">recipe packages</div>
+    </div>
+    <div>
+      <div class="text-[12px] text-ink-muted">Active Suppliers</div>
+      <div class="mt-1 tabular text-[24px] font-semibold text-ink leading-none">
+        {{ stats.partner_supplier_count }}
+      </div>
+      <div class="text-[12px] text-ink-muted mt-1">of {{ stats.network_supplier_count }} verified in network</div>
+    </div>
+    <div>
+      <div class="text-[12px] text-ink-muted">Completed POs</div>
+      <div class="mt-1 tabular text-[24px] font-semibold text-ink leading-none">
+        {{ stats.completed_po_count }}
+      </div>
+      <div class="text-[12px] text-ink-muted mt-1">deliveries settled</div>
+    </div>
+  </section>
+
+  <!-- STRICT LEFT-ALIGNED KEY-VALUE DETAILS (VERTICAL FLOW) -->
+  <section>
+    <h2 class="text-[12px] uppercase tracking-[0.08em] text-ink-muted mb-4">
+      Kitchen &amp; Manager Identity
+    </h2>
+    <dl class="divide-y divide-line border-t border-b border-line text-[14px]">
+      <div class="py-3.5 grid sm:grid-cols-[220px_1fr] gap-1">
+        <dt class="text-ink-muted">Kitchen name</dt>
+        <dd class="font-medium text-ink text-left">{{ kitchen.kitchen_name }}</dd>
+      </div>
+      <div class="py-3.5 grid sm:grid-cols-[220px_1fr] gap-1">
+        <dt class="text-ink-muted">Manager</dt>
+        <dd class="text-ink text-left">{{ request.user.full_name }}</dd>
+      </div>
+      <div class="py-3.5 grid sm:grid-cols-[220px_1fr] gap-1">
+        <dt class="text-ink-muted">Account email</dt>
+        <dd class="text-[13px] text-ink text-left">{{ request.user.email }}</dd>
+      </div>
+      <div class="py-3.5 grid sm:grid-cols-[220px_1fr] gap-1">
+        <dt class="text-ink-muted">Official WhatsApp</dt>
+        <dd class="tabular text-[13.5px] font-medium text-ink text-left">{{ kitchen.official_whatsapp_number }}</dd>
+      </div>
+      <div class="py-3.5 grid sm:grid-cols-[220px_1fr] gap-1">
+        <dt class="text-ink-muted">Delivery address</dt>
+        <dd class="text-ink-secondary text-left">{{ kitchen.address }}</dd>
+      </div>
+    </dl>
+  </section>
+
+  <section>
+    <h2 class="text-[12px] uppercase tracking-[0.08em] text-ink-muted mb-4">
+      Operational Thresholds &amp; Settlement
+    </h2>
+    <dl class="divide-y divide-line border-t border-b border-line text-[14px]">
+      <div class="py-3.5 grid sm:grid-cols-[220px_1fr] gap-1">
+        <dt class="text-ink-muted">WhatsApp reply timeout</dt>
+        <dd class="text-ink text-left">
+          <span class="tabular font-medium">{{ kitchen.rfq_timeout_minutes }} minutes</span>
+          <span class="text-ink-muted text-[13px] ml-2">— auto-reroutes to next verified supplier</span>
+        </dd>
+      </div>
+      <div class="py-3.5 grid sm:grid-cols-[220px_1fr] gap-1">
+        <dt class="text-ink-muted">Morning delivery cutoff</dt>
+        <dd class="text-ink text-left">
+          <span class="tabular font-medium">{{ kitchen.delivery_deadline|time:"H:i" }} WIB</span>
+          <span class="text-ink-muted text-[13px] ml-2">— physical QC &amp; Surat Jalan sign-off</span>
+        </dd>
+      </div>
+      <div class="py-3.5 grid sm:grid-cols-[220px_1fr] gap-1">
+        <dt class="text-ink-muted">Default Virtual Account</dt>
+        <dd class="font-medium text-ink text-left">{{ kitchen.preferred_va_bank }}</dd>
+      </div>
+      <div class="py-3.5 grid sm:grid-cols-[220px_1fr] gap-1">
+        <dt class="text-ink-muted">Session authentication</dt>
+        <dd class="text-ink-secondary text-[13px] text-left">
+          Active HTTP-only session cookie (<span class="text-ink">kulakai_sessionid</span>) · Last updated {{ kitchen.updated_at|date:"d M Y H:i" }}
+        </dd>
+      </div>
+    </dl>
+  </section>
+
+</div>
+{% endblock %}

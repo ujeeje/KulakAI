@@ -6,7 +6,7 @@
   <title>{% block title %}{{ page_title|default:"KulakAI" }} — KulakAI{% endblock %}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -14,108 +14,158 @@
         extend: {
           fontFamily: {
             sans: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+            mono: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
           },
           colors: {
-            brand: {
-              DEFAULT: '#0D5C46',
-              hover: '#094635',
+            surface: '#FFFFFF',
+            subtle: '#F7F7F5',
+            line: {
+              DEFAULT: '#EBEBE6',
+              input: '#D4D4CE',
             },
+            ink: {
+              DEFAULT: '#121413',
+              secondary: '#525754',
+              muted: '#858A86',
+            },
+            brand: {
+              DEFAULT: '#0B4F3A',
+              hover: '#073829',
+              soft: '#EEF5F2',
+            },
+            warn: '#B45309',
+            danger: '#B91C1C',
           },
         },
       },
     };
   </script>
+  <style>
+    html, body { font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #121413 !important;
+    }
+  </style>
+  {% block extra_head %}{% endblock %}
 </head>
-<body class="min-h-screen bg-white text-neutral-900 font-sans text-[13.5px] antialiased">
-<div class="min-h-screen flex flex-col">
+<body class="min-h-screen bg-surface text-ink font-sans text-[14px] leading-[1.55] antialiased selection:bg-brand-soft selection:text-brand">
 
-  <!-- TOP BAR -->
-  <header class="h-12 px-3.5 border-b border-neutral-200 bg-white sticky top-0 z-40 flex items-center justify-between gap-3 shrink-0">
-    <div class="flex items-center gap-2.5 min-w-0">
-      <button id="toggleRailBtn" type="button" title="Buka / tutup menu kiri" aria-label="Toggle menu kiri"
-        class="w-7 h-7 rounded-md inline-flex items-center justify-center text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900 transition-colors cursor-pointer">
-        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-          <rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/>
-        </svg>
-      </button>
+{% if auth_page %}
+  <!-- FULL-WIDTH BORDERLESS AUTH LAYOUT -->
+  <div class="min-h-screen flex flex-col justify-between w-full">
+    <header class="w-full px-6 md:px-12 lg:px-16 py-6 border-b border-line flex items-center justify-between">
+      <a href="{% url 'landing' %}" class="text-[17px] font-bold tracking-[-0.025em] text-ink">KulakAI</a>
+      <a href="{% url 'landing' %}" class="text-[13.5px] text-ink-muted hover:text-ink transition-colors">Home</a>
+    </header>
 
-      <div class="flex items-center gap-2 min-w-0">
-        <a href="{% url 'landing' %}" title="Kembali ke Landing Page KulakAI"
-          class="w-[22px] h-[22px] rounded bg-brand text-white text-xs font-bold inline-flex items-center justify-center shrink-0">K</a>
-        <a href="{% url 'landing' %}" class="text-sm font-bold tracking-tight text-neutral-900">KulakAI</a>
-        <span class="text-neutral-300">/</span>
-        <span class="text-[12.5px] text-neutral-500 truncate">{{ page_title }}</span>
+    <main class="flex-1 w-full px-6 md:px-12 lg:px-16 py-12 flex items-center justify-center">
+      <div class="w-full {% block auth_width %}max-w-md{% endblock %}">
+        {% if messages %}
+        <div class="mb-6 space-y-1.5">
+          {% for message in messages %}
+          <p class="text-[13px] font-medium {% if 'error' in message.tags %}text-danger{% elif 'warning' in message.tags %}text-warn{% else %}text-brand{% endif %}">
+            {{ message }}
+          </p>
+          {% endfor %}
+        </div>
+        {% endif %}
+        {% block auth_content %}{% endblock %}
       </div>
-    </div>
+    </main>
 
-    <div class="flex items-center gap-2 shrink-0"></div>
-  </header>
+    <footer class="w-full px-6 md:px-12 lg:px-16 py-5 border-t border-line text-[12.5px] text-ink-muted flex items-center justify-between">
+      <span>KulakAI</span>
+      <span>Session-authenticated B2B kitchen workspace</span>
+    </footer>
+  </div>
 
-  <!-- 2-PANE BODY -->
-  <div class="flex-1 flex flex-col md:flex-row min-h-[calc(100vh-3rem)]">
+{% else %}
+  <!-- FULL-WIDTH 2-PANE TYPOGRAPHIC WORKSPACE -->
+  <div class="min-h-screen w-full flex flex-col md:flex-row">
 
-    <aside id="leftRail" aria-label="Menu Utama"
-      class="w-full md:w-52 shrink-0 bg-neutral-100/80 border-b md:border-b-0 md:border-r border-neutral-200 p-1.5 md:sticky md:top-12 md:h-[calc(100vh-3rem)] overflow-x-auto md:overflow-y-auto transition-[width] duration-150">
-      <nav class="flex md:flex-col gap-1">
-        {% for item in nav_items %}
-        <a href="{{ item.url }}" title="{{ item.label }}"
-          class="flex items-center gap-2.5 h-9 px-2.5 rounded-md border text-[12.5px] whitespace-nowrap transition-colors {% if active_nav == item.key %}bg-brand/10 border-brand/30 text-brand font-semibold{% else %}border-transparent text-neutral-600 font-medium hover:bg-white hover:text-neutral-900{% endif %}">
-          {% if item.icon == 'procurement' %}
-            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
-          {% elif item.icon == 'menu' %}
-            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-          {% elif item.icon == 'suppliers' %}
-            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-          {% elif item.icon == 'finance' %}
-            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
-          {% elif item.icon == 'profiles' %}
-            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>
+    <!-- QUIET SIDEBAR -->
+    <aside class="w-full md:w-60 shrink-0 bg-subtle border-b md:border-b-0 md:border-r border-line px-6 py-5 md:py-8 flex flex-col justify-between md:sticky md:top-0 md:h-screen">
+      <div>
+        <div class="flex items-baseline justify-between md:block">
+          <a href="{% url 'landing' %}" class="text-[17px] font-bold tracking-[-0.025em] text-ink block">
+            KulakAI
+          </a>
+          {% if shell_kitchen %}
+          <div class="text-[12.5px] text-ink-muted truncate mt-0.5">
+            {{ shell_kitchen.kitchen_name }}
+          </div>
           {% endif %}
-          <span class="nav-label truncate">{{ item.label }}</span>
-        </a>
-        {% endfor %}
-      </nav>
+        </div>
+
+        <nav class="mt-5 md:mt-8 flex md:flex-col gap-5 md:gap-1.5 overflow-x-auto">
+          {% for item in nav_items %}
+          <a href="{{ item.url }}"
+            class="py-1.5 flex items-center justify-between text-[14px] whitespace-nowrap transition-colors
+              {% if active_nav == item.key %}text-ink font-semibold{% else %}text-ink-muted hover:text-ink font-normal{% endif %}">
+            <span>{{ item.label }}</span>
+            {% if item.count %}
+            <span class="hidden md:inline tabular text-[12px] {% if active_nav == item.key %}text-brand font-semibold{% else %}text-ink-muted{% endif %}">
+              {{ item.count }}
+            </span>
+            {% endif %}
+          </a>
+          {% endfor %}
+        </nav>
+      </div>
+
+      {% if request.user.is_authenticated %}
+      <div class="hidden md:block pt-5 border-t border-line">
+        <div class="text-[13px] font-medium text-ink truncate">{{ request.user.full_name }}</div>
+        <div class="text-[12px] text-ink-muted truncate">{{ request.user.email }}</div>
+        <form method="post" action="/profiles/logout/" class="mt-2.5">
+          {% csrf_token %}
+          <button type="submit" class="text-[12.5px] text-ink-muted hover:text-danger transition-colors cursor-pointer">
+            Sign out
+          </button>
+        </form>
+      </div>
+      {% endif %}
     </aside>
 
-    <main class="flex-1 min-w-0 bg-white flex flex-col">
-      {% block stage_header %}
-      <div class="px-5 md:px-7 py-4 border-b border-neutral-200 bg-white flex items-center justify-between gap-3">
-        <h1 class="text-[17px] font-bold tracking-tight text-neutral-900">{{ page_title }}</h1>
-      </div>
-      {% endblock %}
+    <!-- FULL-WIDTH WORKSPACE CONTENT -->
+    <main class="flex-1 min-w-0 bg-surface w-full">
+      <div class="w-full px-6 md:px-10 lg:px-14 py-8 md:py-10">
 
-      <div class="flex-1 px-5 md:px-7 py-6 w-full max-w-6xl">
-        {% block content %}{% endblock %}
+        {% if messages %}
+        <div class="mb-7 pb-4 border-b border-line space-y-1">
+          {% for message in messages %}
+          <div class="text-[13.5px] font-medium {% if 'error' in message.tags %}text-danger{% elif 'warning' in message.tags %}text-warn{% else %}text-brand{% endif %}">
+            {{ message }}
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+
+        {% block breadcrumb %}{% endblock %}
+
+        {% block stage_header %}
+        <header class="pb-7 border-b border-line flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <h1 class="text-[26px] font-semibold tracking-[-0.025em] text-ink leading-tight">{{ page_title }}</h1>
+            {% if page_subtitle %}
+            <p class="text-[14px] text-ink-secondary mt-1">{{ page_subtitle }}</p>
+            {% endif %}
+          </div>
+          {% block header_actions %}{% endblock %}
+        </header>
+        {% endblock %}
+
+        <div class="pt-8 w-full">
+          {% block content %}{% endblock %}
+        </div>
       </div>
     </main>
 
   </div>
-</div>
+{% endif %}
 
-<script>
-(function () {
-  var rail = document.getElementById('leftRail');
-  var toggleBtn = document.getElementById('toggleRailBtn');
-  if (!rail || !toggleBtn) return;
-
-  function applyCollapsed(collapsed) {
-    rail.classList.toggle('md:w-52', !collapsed);
-    rail.classList.toggle('md:w-[52px]', collapsed);
-    rail.querySelectorAll('.nav-label').forEach(function (el) {
-      el.classList.toggle('md:hidden', collapsed);
-    });
-  }
-
-  var isCollapsed = localStorage.getItem('kulakai_rail_collapsed') === '1';
-  applyCollapsed(isCollapsed);
-
-  toggleBtn.addEventListener('click', function () {
-    isCollapsed = !isCollapsed;
-    applyCollapsed(isCollapsed);
-    localStorage.setItem('kulakai_rail_collapsed', isCollapsed ? '1' : '0');
-  });
-})();
-</script>
 {% block extra_js %}{% endblock %}
 </body>
 </html>

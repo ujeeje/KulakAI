@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+
+{% block header_actions %}
+<a href="{% url 'procurement:cycle_create' %}"
+  class="inline-flex items-center h-9 px-4 rounded bg-brand hover:bg-brand-hover text-white text-[13px] font-medium transition-colors">
+  New Cycle
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="space-y-12">
+
+  <!-- PENDING MANAGER DECISIONS (BORDERLESS TYPOGRAPHIC TABLE, ZERO LEFT BUTTON PILLS) -->
+  {% if approval_cycles or attention_pos %}
+  <section>
+    <h2 class="text-[12px] uppercase tracking-[0.08em] text-warn mb-3">
+      Requires Manager Action
+    </h2>
+
+    <table class="w-full border-collapse text-[13.5px]">
+      <tbody class="divide-y divide-line border-t border-b border-line">
+        {% for c in approval_cycles %}
+        <tr>
+          <td class="py-3.5 pr-4 text-left font-medium text-ink">
+            {{ c.menu.menu_name }}
+            <span class="text-ink-muted font-normal ml-1.5">· {{ c.portions|qty }} portions ({{ c.target_date|date:"d M Y" }})</span>
+          </td>
+          <td class="py-3.5 px-3 text-left text-[13px] text-warn font-medium">
+            {% if c.status == 'PENDING_PO_APPROVAL' %}Stage 3 · PO Approval{% else %}Stage 2 · Price/Stock Decision{% endif %}
+          </td>
+          <td class="py-3.5 pl-3 text-right whitespace-nowrap">
+            <a href="{% url 'procurement:cycle_detail' c.id %}" class="font-semibold text-brand hover:underline">
+              Review cycle →
+            </a>
+          </td>
+        </tr>
+        {% endfor %}
+
+        {% for po in attention_pos %}
+        <tr>
+          <td class="py-3.5 pr-4 text-left">
+            <span class="tabular font-medium text-ink">{{ po.po_number }}</span>
+            <span class="text-ink ml-1.5">{{ po.item_name }} ({{ po.ordered_qty|qty }} {{ po.unit }})</span>
+            <span class="text-ink-muted ml-1.5">· {{ po.supplier.supplier_name }}</span>
+          </td>
+          <td class="py-3.5 px-3 text-left text-[13px]
+            {% if po.status == 'EMERGENCY_MANUAL' %}text-danger font-medium
+            {% elif po.status == 'PENDING_BACKUP_APPROVAL' %}text-warn font-medium
+            {% else %}text-ink-secondary{% endif %}">
+            {% if po.status == 'PENDING_BACKUP_APPROVAL' %}Backup Supplier Approval
+            {% elif po.status == 'EMERGENCY_MANUAL' %}Emergency Purchase
+            {% else %}Stage 4 · Surat Jalan QC{% endif %}
+          </td>
+          <td class="py-3.5 pl-3 text-right whitespace-nowrap">
+            {% if po.status == 'EMERGENCY_MANUAL' %}
+            <a href="/finance/emergency/create/?po_id={{ po.id }}" class="font-semibold text-danger hover:underline">
+              Log purchase →
+            </a>
+            {% else %}
+            <a href="{% url 'procurement:po_detail' po.id %}" class="font-semibold text-brand hover:underline">
+              {% if po.status == 'PENDING_BACKUP_APPROVAL' %}Approve backup →{% else %}Record Surat Jalan →{% endif %}
+            </a>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+  {% endif %}
+
+  <!-- ALL PROCUREMENT CYCLES (CLEAN BORDERLESS LEDGER) -->
+  <section>
+    <h2 class="text-[12px] uppercase tracking-[0.08em] text-ink-muted mb-3">
+      Procurement Cycles
+    </h2>
+
+    {% if cycles %}
+    <div class="overflow-x-auto">
+      <table class="w-full border-collapse text-[13.5px]">
+        <thead>
+          <tr class="border-b border-line text-[12px] text-ink-muted">
+            <th class="py-2.5 pr-4 text-left font-medium">Menu &amp; Delivery Date</th>
+            <th class="py-2.5 px-3 text-left font-medium">Mode</th>
+            <th class="py-2.5 px-3 text-left font-medium">Stage</th>
+            <th class="py-2.5 px-3 text-right font-medium">Portions</th>
+            <th class="py-2.5 px-3 text-right font-medium">POs Done</th>
+            <th class="py-2.5 pl-3 text-right font-medium">Net Value</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-line">
+          {% for c in cycles %}
+          <tr class="hover:bg-subtle/60 transition-colors">
+            <td class="py-3.5 pr-4 text-left align-top">
+              <a href="{% url 'procurement:cycle_detail' c.id %}" class="font-semibold text-ink hover:text-brand">
+                {{ c.menu.menu_name }}
+              </a>
+              <div class="text-[12px] text-ink-muted mt-0.5">
+                Delivery {{ c.target_date|date:"d M Y" }}
+              </div>
+            </td>
+
+            <td class="py-3.5 px-3 text-left align-top text-ink-secondary">
+              {{ c.sourcing_mode|title }}
+            </td>
+
+            <td class="py-3.5 px-3 text-left align-top">
+              {% if c.status == 'COMPLETED' %}
+                <span class="text-brand font-medium">5/5 · Completed</span>
+              {% elif c.status == 'CANCELLED' %}
+                <span class="text-ink-muted">Cancelled</span>
+              {% elif c.status == 'PENDING_PO_APPROVAL' %}
+                <span class="text-warn font-medium">3/5 · PO Approval</span>
+              {% elif c.status == 'PO_ISSUED' %}
+                <span class="text-ink font-medium">4/5 · Surat Jalan QC</span>
+              {% elif c.status == 'NEEDS_DECISION' %}
+                <span class="text-warn font-medium">2/5 · Decision Needed</span>
+              {% else %}
+                <span class="text-ink-secondary">2/5 · WA Sourcing</span>
+              {% endif %}
+            </td>
+
+            <td class="py-3.5 px-3 text-right align-top tabular text-ink-secondary">
+              {{ c.portions|qty }}
+            </td>
+
+            <td class="py-3.5 px-3 text-right align-top tabular text-ink-secondary">
+              {% if c.active_po_count > 0 %}{{ c.done_po_count }}/{{ c.active_po_count }}{% else %}—{% endif %}
+            </td>
+
+            <td class="py-3.5 pl-3 text-right align-top tabular font-medium text-ink">
+              {% if c.active_po_count > 0 %}{{ c.total_net_value|idr }}{% else %}—{% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="py-12">
+      <p class="text-[15px] font-medium text-ink">No procurement cycles yet</p>
+      <p class="text-[13.5px] text-ink-secondary mt-1 mb-5 max-w-md">
+        Start a cycle by choosing a menu and entering current warehouse stock.
+      </p>
+      <a href="{% url 'procurement:cycle_create' %}" class="text-[13.5px] font-semibold text-brand hover:underline">
+        Start first procurement cycle →
+      </a>
+    </div>
+    {% endif %}
+  </section>
+
+</div>
+{% endblock %}
